@@ -267,6 +267,49 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
 .history td.num, .history th.num { text-align: right; }
 .history .icon-btn { width: 32px; height: 32px; }
 
+/* Websuche im Bearbeiten-Dialog */
+.finder { margin: -4px 0 18px; }
+.finder-status { font-size: 13px; color: var(--muted); margin: 0; display: flex; align-items: center; gap: 8px; }
+.finder-status.is-error { color: var(--bad); }
+.finder-status.is-busy::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 10px; max-height: 330px; overflow-y: auto; padding: 2px; }
+.result { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 8px; cursor: pointer; font-size: 12px; line-height: 1.3; }
+.result:hover { border-color: var(--ink); }
+.result.is-selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+.result .thumb { aspect-ratio: 1 / 1; display: grid; place-items: center; overflow: hidden; }
+.result .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.result .thumb .placeholder { display: none; color: #B4BAC2; }
+.result .thumb.is-broken .placeholder, .result .thumb.is-empty .placeholder { display: block; }
+.result .thumb.is-broken img { display: none; }
+.gallery button.is-broken { display: none; }
+.result .r-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.result .r-price { font-size: 14px; margin-top: auto; }
+.result .r-src { color: var(--muted); }
+.gallery-wrap { margin-top: 12px; }
+.gallery-wrap > span { font-size: 13px; color: var(--muted); }
+.gallery { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.gallery button { width: 58px; height: 58px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; }
+.gallery button:hover { border-color: var(--ink); }
+.gallery button.is-selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
+.gallery img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Günstigstes Angebot */
+.offer-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.offer-head h3 { margin: 0; font-size: 15px; font-weight: 400; flex: 1; }
+.offer-head .btn { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.offer-box { border: 1px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; }
+.offer-box .o-price { font-size: 22px; line-height: 1.2; }
+.offer-box .o-shop { font-size: 14px; }
+.offer-box .o-meta { font-size: 12px; color: var(--muted); }
+.offer-box .btn { grid-column: 2; grid-row: 1 / span 3; }
+.offer-empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 14px 16px; font-size: 14px; color: var(--muted); }
+.offer-empty.is-error { color: var(--bad); border-color: var(--bad); }
+.btn.is-busy { opacity: .6; pointer-events: none; }
+.btn.is-busy svg { animation: spin 1s linear infinite; }
+.settings-note { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+.settings-note code { background: var(--surface-2); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+
 /* Toasts */
 .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
 .toast { background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 14px; box-shadow: var(--shadow-pop); animation: pop .18s ease-out; pointer-events: auto; display: flex; gap: 14px; align-items: center; }
@@ -291,6 +334,8 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
   .stats { order: 4; width: 100%; gap: 14px; }
 }
 @media (max-width: 520px) {
+  .offer-box { grid-template-columns: 1fr; }
+  .offer-box .btn { grid-column: 1; grid-row: auto; margin-top: 10px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tile-body { padding: 10px; }
   .price { font-size: 16px; }
@@ -322,6 +367,8 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="8.5" r="1.5" fill="currentColor"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -343,6 +390,9 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
         <hr>
         <button type="button" role="menuitem" data-action="export"><svg><use href="#i-download"/></svg>Sicherung herunterladen</button>
         <button type="button" role="menuitem" data-action="import"><svg><use href="#i-upload"/></svg>Sicherung wiederherstellen</button>
+        <hr>
+        <button type="button" role="menuitem" data-action="refresh-all"><svg><use href="#i-refresh"/></svg>Alle Preise aktualisieren</button>
+        <button type="button" role="menuitem" data-action="open-settings"><svg><use href="#i-tag"/></svg>Verbindung zu Geizhals/Idealo</button>
       </div>
     </div>
     <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -371,6 +421,13 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
         </div>
         <div class="detail-side">
           <div class="kpis" id="d-kpis"></div>
+          <section class="offer" aria-labelledby="of-h">
+            <div class="offer-head">
+              <h3 id="of-h">Günstigstes Angebot</h3>
+              <button type="button" class="btn btn-quiet" id="d-refresh" data-action="refresh-price"><svg><use href="#i-refresh"/></svg>Preis aktualisieren</button>
+            </div>
+            <div id="d-offer"></div>
+          </section>
           <div>
             <div class="chart" id="d-chart"></div>
           </div>
@@ -404,7 +461,14 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
       <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
     <div class="modal-body">
-      <label class="field"><span>Name</span><input type="text" name="title" required placeholder="z. B. Canon EOS 90D"></label>
+      <label class="field"><span>Name</span>
+        <div class="input-with-action"><input type="text" name="title" required placeholder="z. B. Canon EOS 90D"><button type="button" class="btn" data-action="finder-search"><svg><use href="#i-search"/></svg>Im Web suchen</button></div>
+      </label>
+      <section class="finder" aria-label="Suchergebnisse von Geizhals und Idealo">
+        <p class="finder-status" id="finder-status" aria-live="polite">Name eintippen: Passende Produkte mit Bild und Preis von Geizhals und Idealo erscheinen hier.</p>
+        <div class="results" id="finder-results" hidden></div>
+        <div class="gallery-wrap" id="finder-gallery-wrap" hidden><span>Bild wählen</span><div class="gallery" id="finder-gallery"></div></div>
+      </section>
       <div class="img-field">
         <label class="field"><span>Bild-Adresse (URL)</span><input type="url" name="image" placeholder="https://…"></label>
         <div class="img-preview" id="e-preview"><img alt=""><span class="placeholder"><svg width="28" height="28"><use href="#i-image"/></svg></span></div>
@@ -468,6 +532,28 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
       <button type="button" class="btn btn-danger is-armed" id="cf-ok"></button>
     </div>
   </div>
+</dialog>
+
+<!-- Verbindung -->
+<dialog class="modal" id="settings-dialog" aria-labelledby="s-title">
+  <form class="modal-inner" id="settings-form" autocomplete="off" novalidate>
+    <div class="modal-head">
+      <h2 id="s-title">Verbindung zu Geizhals und Idealo</h2>
+      <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="settings-note">Browser dürfen fremde Seiten nicht direkt auslesen. Deshalb laufen Suche und Preisabfrage über einen Vermittler (Proxy). Ohne Eintrag werden öffentliche Proxys verwendet. Die sind kostenlos, aber manchmal langsam oder gesperrt.</p>
+      <p class="settings-note">Zuverlässiger ist ein eigener kostenloser Proxy bei Cloudflare. Die Vorlage liegt im Repository unter <code>proxy/cloudflare-worker.js</code>.</p>
+      <label class="field"><span>Eigener Proxy (optional)</span><input type="url" name="proxy" placeholder="https://mein-proxy.workers.dev/?url="><span class="hint">Die Seitenadresse wird angehängt oder ersetzt <code>{url}</code>.</span></label>
+      <p class="finder-status" id="s-status" aria-live="polite"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-action="test-connection">Verbindung testen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-action="close-dialog">Abbrechen</button>
+      <button type="submit" class="btn btn-primary">Speichern</button>
+    </div>
+  </form>
 </dialog>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
@@ -610,6 +696,13 @@ function normItem(i) {
     idealo: i.idealo || '',
     purchased: !!i.purchased,
     target: Number.isFinite(+i.target) && +i.target > 0 ? +i.target : null,
+    offer: i.offer && typeof i.offer === 'object' && i.offer.checked ? {
+      source: i.offer.source === 'idealo' ? 'idealo' : 'geizhals',
+      shop: String(i.offer.shop || ''), url: String(i.offer.url || ''),
+      price: Number.isFinite(+i.offer.price) ? +i.offer.price : null,
+      count: Number.isFinite(+i.offer.count) ? +i.offer.count : null,
+      checked: String(i.offer.checked),
+    } : null,
     prices: (Array.isArray(i.prices) ? i.prices : [])
       .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.d) && Number.isFinite(+p.p))
       .map(p => ({ d: p.d, p: +p.p }))
@@ -708,6 +801,252 @@ function deltaHtml(delta) {
     ? `<span class="delta down" title="Günstiger als beim letzten Eintrag">▼ ${txt}</span>`
     : `<span class="delta up" title="Teurer als beim letzten Eintrag">▲ ${txt}</span>`;
 }
+
+/* ================= Web-Anbindung: Geizhals & Idealo =================
+   Browser dürfen fremde Seiten nicht direkt auslesen (CORS). Darum laufen alle Abrufe über einen Proxy:
+   zuerst den eigenen (Einstellungen), sonst nacheinander öffentliche Proxys.
+   Die Seiten werden mit DOMParser gelesen. Bevorzugt werden strukturierte Daten (JSON-LD),
+   danach robuste Muster (Produkt-Links, €-Beträge), damit kleine Layout-Änderungen nicht alles brechen. */
+const PUBLIC_PROXIES = [
+  { name: 'allorigins', make: u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
+  { name: 'codetabs', make: u => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}` },
+  { name: 'corsproxy.io', make: u => `https://corsproxy.io/?url=${encodeURIComponent(u)}` },
+];
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+function proxyList() {
+  const own = String(settings.proxy || '').trim();
+  const list = own ? [{ name: 'eigener Proxy', own: true, make: u => own.includes('{url}') ? own.replace('{url}', encodeURIComponent(u)) : own + encodeURIComponent(u) }] : [];
+  const pub = PUBLIC_PROXIES.slice();
+  const i = pub.findIndex(p => p.name === settings.lastProxy);
+  if (i > 0) pub.unshift(pub.splice(i, 1)[0]);
+  return list.concat(pub);
+}
+
+class WebError extends Error {}
+const looksBlocked = html => /captcha|access denied|zugriff verweigert|just a moment|cf-chl|bot detection|ungewöhnlich viele anfragen/i.test(html);
+
+/* Holt eine Seite über den ersten Proxy, dessen Antwort `accept(doc)` erfüllt. */
+async function fetchDoc(url, accept) {
+  const tried = [];
+  for (const p of proxyList()) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(p.make(url), { signal: ctrl.signal, credentials: 'omit' });
+      if (!res.ok) { tried.push(`${p.name}: Fehler ${res.status}`); continue; }
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const data = accept(doc, url);
+      if (!data) { tried.push(`${p.name}: ${looksBlocked(html) ? 'von der Seite blockiert' : 'keine Daten gefunden'}`); continue; }
+      if (!p.own && settings.lastProxy !== p.name) { settings.lastProxy = p.name; saveSettings(); }
+      return data;
+    } catch (e) {
+      tried.push(`${p.name}: ${e.name === 'AbortError' ? 'Zeitüberschreitung' : 'nicht erreichbar'}`);
+    } finally { clearTimeout(timer); }
+  }
+  throw new WebError(tried.join(', '));
+}
+
+const clean = t => String(t || '').replace(/\s+/g, ' ').trim();
+const absUrl = (u, base) => { try { return new URL(u, base).href; } catch { return ''; } };
+const uniq = arr => [...new Set(arr.filter(Boolean))];
+function metaContent(doc, prop) {
+  return doc.querySelector(`meta[property="${prop}"], meta[name="${prop}"]`)?.getAttribute('content') || '';
+}
+function imgSrc(img, base) {
+  const cands = [img.getAttribute('data-src'), img.getAttribute('data-lazy-src'), img.getAttribute('data-original'),
+    (img.getAttribute('data-srcset') || img.getAttribute('srcset') || '').split(',').pop()?.trim().split(/\s+/)[0],
+    img.getAttribute('src')];
+  for (const c of cands) {
+    if (!c || /^data:/i.test(c) || /spacer|blank|pixel|placeholder|logo|sprite|\.svg(\?|$)/i.test(c)) continue;
+    const u = absUrl(c, base);
+    if (/^https?:/i.test(u)) return u;
+  }
+  return '';
+}
+/* Erster Euro-Betrag in einem Text: "€ 1.099,00", "ab 1.099,–", "1.099,00 €" */
+function findPrice(text) {
+  const t = String(text || '').replace(/ /g, ' ');
+  const m = t.match(/€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/) || t.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\s*€/);
+  return m ? parsePrice(m[1]) : NaN;
+}
+
+/* Strukturierte Daten (schema.org/JSON-LD) */
+function ldNodes(doc) {
+  const out = [];
+  const walk = n => {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    out.push(n);
+    ['@graph', 'itemListElement', 'item', 'mainEntity', 'isSimilarTo'].forEach(k => n[k] && walk(n[k]));
+  };
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc => { try { walk(JSON.parse(sc.textContent)); } catch { /* ungültiges JSON ignorieren */ } });
+  return out;
+}
+const isType = (n, t) => [].concat(n['@type'] || []).includes(t);
+function ldOffers(product) {
+  let low = NaN, seller = '', url = '', count = 0;
+  const visit = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(visit); return; }
+    const v = parsePrice(String(o.lowPrice ?? o.price ?? ''));
+    if (Number.isFinite(v) && v > 0 && !(v >= low)) { low = v; seller = o.seller?.name || ''; url = o.url || ''; }
+    count += Number.isFinite(+o.offerCount) ? +o.offerCount : (o.price != null ? 1 : 0);
+    if (o.offers) visit(o.offers);
+  };
+  visit(product.offers);
+  return { low, seller, url, count };
+}
+const ldImages = (n, base) => [].concat(n?.image || []).map(i => absUrl(typeof i === 'string' ? i : i?.url || i?.contentUrl, base));
+
+/* Kleinster Block um einen Link, der genau ein Produkt enthält */
+function productBlock(anchor, idOf) {
+  const id = idOf(anchor.getAttribute('href'));
+  let node = anchor, best = anchor;
+  for (let depth = 0; depth < 8 && node.parentElement; depth++) {
+    node = node.parentElement;
+    const ids = new Set([...node.querySelectorAll('a[href]')].map(a => idOf(a.getAttribute('href'))).filter(Boolean));
+    if (ids.size > 1 || (ids.size === 1 && !ids.has(id))) break;
+    best = node;
+  }
+  return best;
+}
+
+/* Trefferliste (Suche) */
+function parseListing(doc, base, site) {
+  const idOf = site === 'geizhals'
+    ? h => (String(h || '').match(/-a(\d{4,})\.html/) || [])[1]
+    : h => (String(h || '').match(/OffersOfProduct\/(\d+)_/) || [])[1];
+  const byId = new Map();
+  doc.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href'), id = idOf(href);
+    if (!id || /phist/.test(href)) return; // Preisverlauf-Links usw. überspringen
+    const url = absUrl(href, base).split('#')[0].split('?')[0];
+    const e = byId.get(id) || { id, url, name: '', image: '', price: NaN, source: site };
+    const name = clean(a.getAttribute('title') || a.textContent);
+    if (name && !a.querySelector('img') && name.length > e.name.length && name.length < 180 && !/^(ab|€|\d)/i.test(name)) e.name = name;
+    byId.set(id, e);
+  });
+  const results = [];
+  for (const e of byId.values()) {
+    const first = doc.querySelector(`a[href*="${site === 'geizhals' ? `-a${e.id}.html` : `OffersOfProduct/${e.id}_`}"]`);
+    if (!first) continue;
+    const block = productBlock(first, idOf);
+    const img = [...block.querySelectorAll('img')].map(i => imgSrc(i, base)).find(Boolean);
+    e.image = img || '';
+    if (!e.name) e.name = clean(block.querySelector('img')?.getAttribute('alt') || '');
+    e.price = findPrice(block.textContent);
+    if (e.name) results.push(e);
+  }
+  // Seiten liefern manchmal zusätzlich JSON-LD-Listen: fehlende Werte ergänzen
+  ldNodes(doc).filter(n => isType(n, 'Product')).forEach(n => {
+    const id = idOf(n.url || n.offers?.url || '');
+    const r = results.find(x => x.id === id);
+    if (r) { if (!r.image) r.image = ldImages(n, base)[0] || ''; if (!Number.isFinite(r.price)) r.price = ldOffers(n).low; }
+  });
+  return results.slice(0, 12);
+}
+
+/* Produktseite: Name, Bilder, Bestpreis, günstigstes Angebot */
+function parseProductPage(doc, base, site) {
+  const ld = ldNodes(doc).find(n => isType(n, 'Product'));
+  const offersLd = ld ? ldOffers(ld) : { low: NaN, seller: '', url: '', count: 0 };
+  const name = clean(ld?.name || doc.querySelector('h1')?.textContent || metaContent(doc, 'og:title'));
+  const imgHost = site === 'geizhals' ? /gzhls\.at|geizhals/ : /idealo/;
+  const images = uniq([
+    ...ldImages(ld, base),
+    absUrl(metaContent(doc, 'og:image'), base),
+    ...[...doc.querySelectorAll('img')].map(i => imgSrc(i, base)).filter(u => imgHost.test(u)),
+  ]).slice(0, 12);
+
+  // Angebotszeilen: Weiterleitungs-Links zu den Shops
+  const offerSel = site === 'geizhals' ? 'a[href*="redir"], a[href*="/go/"], a[href*="go_offer"]' : 'a[href*="relocator"], a[href*="relocate"]';
+  const offers = [];
+  doc.querySelectorAll(offerSel).forEach(a => {
+    // Zeile = größter Vorfahre, der nur Links zu genau diesem Angebot enthält
+    const href = a.getAttribute('href');
+    let row = a;
+    for (let d = 0; d < 8 && row.parentElement; d++) {
+      const up = row.parentElement;
+      if ([...up.querySelectorAll(offerSel)].some(x => x.getAttribute('href') !== href)) break;
+      row = up;
+    }
+    const price = findPrice(row.textContent);
+    if (!Number.isFinite(price) || price <= 0) return;
+    const shopEl = row.querySelector('[class*="merchant"] img[alt], [class*="Merchant"] img[alt], [class*="shop"] img[alt], [class*="Shop"] img[alt], [data-merchant-name], [class*="merchant__name"], [class*="shop-name"], [class*="shopName"]');
+    const shop = clean(shopEl?.getAttribute('alt') || shopEl?.getAttribute('data-merchant-name') || shopEl?.textContent || a.getAttribute('title') || '').slice(0, 60);
+    offers.push({ url: absUrl(a.getAttribute('href'), base), price, shop });
+  });
+  offers.sort((a, b) => a.price - b.price);
+  let offer = offers[0] || null;
+  let price = offersLd.low;
+  if (!Number.isFinite(price) && offer) price = offer.price;
+  if (!Number.isFinite(price)) price = findPrice(doc.querySelector('[class*="price"]')?.textContent);
+  if (offer && Number.isFinite(price) && price < offer.price - 0.01) offer = null; // Zeile passt nicht zum Bestpreis
+  if (!offer && offersLd.url && Number.isFinite(offersLd.low)) offer = { url: absUrl(offersLd.url, base), price: offersLd.low, shop: offersLd.seller };
+  return { source: site, name, url: base, images, price, offer, count: offersLd.count || offers.length || null };
+}
+
+async function webSearch(site, query) {
+  return fetchDoc(searchUrl(site, query), (doc, url) => {
+    const list = parseListing(doc, url, site);
+    if (list.length) return list;
+    // Eindeutiger Treffer: Suche leitet direkt auf die Produktseite weiter
+    const prod = parseProductPage(doc, url, site);
+    return prod.name && Number.isFinite(prod.price) ? [{ id: 'direct', url: prod.url, name: prod.name, image: prod.images[0] || '', price: prod.price, source: site }] : null;
+  });
+}
+async function webProduct(site, url) {
+  return fetchDoc(url, (doc, u) => {
+    const r = parseProductPage(doc, u, site);
+    return Number.isFinite(r.price) || r.images.length ? r : null;
+  });
+}
+
+/* Verknüpfte Produktseite eines Produkts (Geizhals vor Idealo) */
+function linkedPage(item) {
+  const gh = item.geizhals || (isGeizhals(item.link) ? item.link : '');
+  if (gh) return { site: 'geizhals', url: gh };
+  const id = item.idealo || (isIdealo(item.link) ? item.link : '');
+  return id ? { site: 'idealo', url: id } : null;
+}
+function upsertPrice(item, price, date = todayISO()) {
+  if (!Number.isFinite(price) || price <= 0) return;
+  const ex = item.prices.find(p => p.d === date);
+  if (ex) ex.p = price; else item.prices.push({ d: date, p: price });
+  item.prices.sort((a, b) => a.d.localeCompare(b.d));
+}
+function applyWebResult(item, r) {
+  upsertPrice(item, r.price);
+  const o = r.offer || {};
+  item.offer = {
+    source: r.source, shop: o.shop || '', url: o.url || r.url,
+    price: Number.isFinite(o.price) ? o.price : (Number.isFinite(r.price) ? r.price : null),
+    count: r.count || null, checked: new Date().toISOString(),
+  };
+  if (!item.image && r.images?.[0]) item.image = r.images[0];
+}
+
+const refreshing = new Map();
+/* Preis eines Produkts abrufen. Gleichzeitige Aufrufe für dasselbe Produkt teilen sich die Anfrage. */
+function refreshItem(id) {
+  if (refreshing.has(id)) return refreshing.get(id);
+  const f = findItem(id);
+  const page = f && linkedPage(f.item);
+  if (!page) return Promise.reject(new WebError('nolink'));
+  const job = webProduct(page.site, page.url).then(r => {
+    const cur = findItem(id); if (!cur) return null;
+    applyWebResult(cur.item, r);
+    persist();
+    return cur.item;
+  }).finally(() => { refreshing.delete(id); render(); if (detailDlg.open && detailId === id) renderDetail(); });
+  refreshing.set(id, job);
+  if (detailDlg.open && detailId === id) renderDetail();
+  return job;
+}
+const isStale = item => !item.offer || Date.now() - Date.parse(item.offer.checked) > 6 * 3600 * 1000;
+const siteName = s => (s === 'idealo' ? 'Idealo' : 'Geizhals');
+let lastRefreshError = {};
 
 /* ================= Rendering: Übersicht ================= */
 const board = document.getElementById('board');
@@ -870,6 +1209,54 @@ function openDetail(id, viaClick) {
   // Auf Touch-Geräten nicht sofort die Tastatur öffnen
   if (matchMedia('(hover: hover)').matches) document.getElementById('price-input').focus({ preventScroll: true });
   else detailDlg.querySelector('[data-action="close-dialog"]').focus({ preventScroll: true });
+  // Verknüpfte Produkte: aktuellen Preis automatisch von Geizhals/Idealo holen
+  if (linkedPage(f.item) && isStale(f.item)) doRefresh(id, true);
+}
+
+async function doRefresh(id, silent) {
+  delete lastRefreshError[id];
+  try {
+    const item = await refreshItem(id);
+    if (item && !silent) toast(Number.isFinite(item.offer?.price) ? `Aktueller Preis: ${eur.format(item.offer.price)}` : 'Seite abgerufen, aber kein Preis gefunden.');
+  } catch (e) {
+    lastRefreshError[id] = e.message === 'nolink' ? 'nolink' : e.message;
+    if (detailDlg.open && detailId === id) renderDetail();
+    if (!silent) toast(e.message === 'nolink' ? 'Zuerst unter „Bearbeiten“ eine Geizhals- oder Idealo-Seite verknüpfen.' : 'Preis konnte nicht abgerufen werden.');
+  }
+}
+
+function renderOffer(item) {
+  const box = document.getElementById('d-offer');
+  const btn = document.getElementById('d-refresh');
+  const busy = refreshing.has(item.id);
+  const page = linkedPage(item);
+  btn.classList.toggle('is-busy', busy);
+  btn.hidden = !page;
+  btn.lastChild.textContent = busy ? 'Wird abgefragt…' : 'Preis aktualisieren';
+  const err = lastRefreshError[item.id];
+  const o = item.offer;
+  box.innerHTML = '';
+  if (o && o.url) {
+    const div = document.createElement('div'); div.className = 'offer-box';
+    const pr = document.createElement('div'); pr.className = 'o-price'; pr.textContent = Number.isFinite(o.price) ? eur.format(o.price) : 'Preis unbekannt';
+    const sh = document.createElement('div'); sh.className = 'o-shop'; sh.textContent = o.shop ? `bei ${o.shop}` : `über ${siteName(o.source)}`;
+    const mt = document.createElement('div'); mt.className = 'o-meta';
+    const when = new Date(o.checked);
+    mt.textContent = `${siteName(o.source)}${o.count ? `, ${o.count} Angebote` : ''}, abgefragt ${dateShort.format(when)} ${when.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+    const a = document.createElement('a'); a.className = 'btn btn-accent'; a.href = safeUrl(o.url); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.innerHTML = '<svg><use href="#i-ext"/></svg>'; a.append('Zum günstigsten Angebot');
+    div.append(pr, sh, mt, a);
+    box.append(div);
+    if (err) { const p = document.createElement('p'); p.className = 'compare-note'; p.style.color = 'var(--bad)'; p.textContent = 'Letzte Abfrage fehlgeschlagen, angezeigt wird der vorherige Stand.'; box.append(p); }
+    return;
+  }
+  const p = document.createElement('div');
+  p.className = 'offer-empty' + (err && err !== 'nolink' ? ' is-error' : '');
+  p.textContent = busy ? `Preis wird bei ${siteName(page?.site)} abgefragt…`
+    : err && err !== 'nolink' ? `Abfrage bei ${siteName(page?.site)} fehlgeschlagen (${err}). Unter ⋯ > „Verbindung zu Geizhals/Idealo“ kannst du einen eigenen Proxy eintragen.`
+    : page ? 'Noch nicht abgefragt.'
+    : 'Noch keine Geizhals- oder Idealo-Seite verknüpft. Unter „Bearbeiten“ mit „Im Web suchen“ das passende Produkt wählen, dann wird der Preis automatisch geholt.';
+  box.append(p);
 }
 
 function renderDetail() {
@@ -895,6 +1282,7 @@ function renderDetail() {
       + kpi(item.target ? eur.format(item.target) : '–', item.target ? 'Wunschpreis' : 'Kein Wunschpreis', !item.target);
 
   drawChart(document.getElementById('d-chart'), item.prices, item.target);
+  renderOffer(item);
 
   // Preisvergleich
   const targets = compareTargets(item);
@@ -902,7 +1290,7 @@ function renderDetail() {
   cmp.innerHTML = '';
   targets.forEach((t, i) => {
     const a = document.createElement('a');
-    a.className = 'btn ' + (i === 0 ? 'btn-accent' : '');
+    a.className = 'btn ' + (i === 0 && !item.offer ? 'btn-accent' : '');
     a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.innerHTML = `<svg><use href="#${t.linked ? 'i-ext' : 'i-search'}"/></svg>`;
     a.append(t.linked ? `${t.name} öffnen` : `Bei ${t.name} suchen`);
@@ -1092,7 +1480,91 @@ function disarmDelete() {
   b.innerHTML = '<svg><use href="#i-trash"/></svg>Löschen';
 }
 
+/* ---------- Websuche im Bearbeiten-Dialog ---------- */
+let finder = { seq: 0, query: '', results: [], picked: null, detail: null, timer: 0 };
+const finderStatus = (msg, kind) => {
+  const el = document.getElementById('finder-status');
+  el.textContent = msg; el.className = 'finder-status' + (kind ? ' is-' + kind : '');
+};
+function resetFinder() {
+  clearTimeout(finder.timer);
+  finder = { seq: finder.seq + 1, query: '', results: [], picked: null, detail: null, timer: 0 };
+  document.getElementById('finder-results').hidden = true;
+  document.getElementById('finder-results').innerHTML = '';
+  document.getElementById('finder-gallery-wrap').hidden = true;
+  finderStatus('Name eintippen: Passende Produkte mit Bild und Preis von Geizhals und Idealo erscheinen hier.');
+}
+async function runFinder(query) {
+  query = clean(query);
+  if (query.length < 3) { finderStatus('Mindestens 3 Zeichen eingeben.'); return; }
+  if (query === finder.query && finder.results.length) return;
+  const seq = ++finder.seq;
+  finder.query = query;
+  finderStatus(`Suche „${query}“ bei Geizhals und Idealo…`, 'busy');
+  const [gh, id] = await Promise.allSettled([webSearch('geizhals', query), webSearch('idealo', query)]);
+  if (seq !== finder.seq) return; // inzwischen neue Suche gestartet
+  const res = [].concat(gh.value || [], id.value || []);
+  finder.results = res;
+  const box = document.getElementById('finder-results');
+  box.innerHTML = '';
+  res.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'result'; b.dataset.action = 'finder-pick'; b.dataset.idx = i;
+    b.innerHTML = `<span class="thumb${r.image ? '' : ' is-empty'}">${r.image ? `<img src="${esc(r.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="placeholder"><svg width="28" height="28"><use href="#i-image"/></svg></span></span>`;
+    const n = document.createElement('span'); n.className = 'r-name'; n.textContent = r.name;
+    const pr = document.createElement('span'); pr.className = 'r-price'; pr.textContent = Number.isFinite(r.price) ? `ab ${eur.format(r.price)}` : 'Preis unbekannt';
+    const src = document.createElement('span'); src.className = 'r-src'; src.textContent = siteName(r.source);
+    b.append(n, pr, src);
+    box.append(b);
+  });
+  box.hidden = !res.length;
+  const failed = [gh, id].map((r, i) => r.status === 'rejected' ? (i ? 'Idealo' : 'Geizhals') : null).filter(Boolean);
+  if (res.length) finderStatus(`${res.length} Treffer. Produkt antippen, um Bild, Link und Preis zu übernehmen.${failed.length ? ` (${failed.join(' und ')} nicht erreichbar)` : ''}`);
+  else if (failed.length === 2) finderStatus('Geizhals und Idealo sind gerade nicht erreichbar. Unter ⋯ > „Verbindung zu Geizhals/Idealo“ kannst du einen eigenen Proxy eintragen.', 'error');
+  else finderStatus(`Keine Treffer für „${query}“. Versuch einen kürzeren oder genaueren Namen.`);
+}
+function renderGallery() {
+  const imgs = uniq([...(finder.detail?.images || []), finder.picked?.image, ...finder.results.map(r => r.image)]).slice(0, 18);
+  const wrap = document.getElementById('finder-gallery-wrap');
+  const gal = document.getElementById('finder-gallery');
+  wrap.hidden = !imgs.length;
+  const current = editForm.elements.image.value.trim();
+  gal.innerHTML = imgs.map(u => `<button type="button" data-action="finder-img" data-url="${esc(u)}" class="${u === current ? 'is-selected' : ''}" aria-label="Dieses Bild verwenden"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('');
+}
+async function pickResult(idx) {
+  const r = finder.results[idx]; if (!r) return;
+  finder.picked = r; finder.detail = null;
+  document.querySelectorAll('#finder-results .result').forEach((b, i) => b.classList.toggle('is-selected', i === idx));
+  const el = editForm.elements;
+  if (r.image) { el.image.value = r.image; updatePreview(); }
+  el[r.source].value = r.url;
+  if (!el.title.value.trim()) el.title.value = r.name;
+  renderGallery();
+  finderStatus(`„${r.name}“ übernommen. Weitere Bilder und das günstigste Angebot werden geladen…`, 'busy');
+  const seq = finder.seq;
+  try {
+    const d = await webProduct(r.source, r.url);
+    if (seq !== finder.seq || finder.picked !== r) return;
+    finder.detail = d;
+    renderGallery();
+    finderStatus(Number.isFinite(d.price)
+      ? `Bestpreis ${eur.format(d.price)}${d.offer?.shop ? ` bei ${d.offer.shop}` : ''}. Wird beim Speichern in den Preisverlauf übernommen.`
+      : 'Produktseite übernommen, aber kein Preis gefunden.');
+  } catch {
+    if (seq !== finder.seq || finder.picked !== r) return;
+    finderStatus(Number.isFinite(r.price) ? `Preis aus der Trefferliste (${eur.format(r.price)}) wird beim Speichern übernommen.` : 'Produktseite übernommen. Der Preis wird beim Öffnen des Produkts abgefragt.');
+  }
+}
+editForm.elements.title.addEventListener('input', () => {
+  clearTimeout(finder.timer);
+  finder.timer = setTimeout(() => runFinder(editForm.elements.title.value), 900);
+});
+editForm.elements.title.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); clearTimeout(finder.timer); runFinder(editForm.elements.title.value); }
+});
+
 function openEditor(itemId, catId) {
+  resetFinder();
   const f = itemId ? findItem(itemId) : null;
   editId = f ? itemId : null;
   editCatId = f ? f.cat.id : catId;
@@ -1129,15 +1601,21 @@ editForm.addEventListener('submit', e => {
     target, purchased: el.purchased.checked,
   };
   const destCat = findCat(el.category.value) || state.categories[0];
+  let saved;
   if (editId) {
     const f = findItem(editId);
     Object.assign(f.item, normItem({ ...f.item, ...data }));
     if (f.cat !== destCat) { f.cat.items.splice(f.idx, 1); destCat.items.push(f.item); }
+    saved = f.item;
     toast('Änderungen gespeichert.');
   } else {
-    destCat.items.push(normItem(data));
+    saved = normItem(data);
+    destCat.items.push(saved);
     toast(`„${title}“ hinzugefügt.`);
   }
+  // Gewählten Web-Treffer übernehmen, sofern sein Link noch eingetragen ist
+  const pick = finder.detail || (finder.picked && { source: finder.picked.source, url: finder.picked.url, price: finder.picked.price, images: [], offer: null });
+  if (pick && saved[pick.source] === finder.picked.url) applyWebResult(saved, pick);
   persist(); render();
   editDlg.close();
   if (detailDlg.open) renderDetail();
@@ -1256,6 +1734,43 @@ const actions = {
   },
   'import': () => { closeMenu(); document.getElementById('import-file').click(); },
   'close-dialog': el => el.closest('dialog').close(),
+  'finder-search': () => { finder.query = ''; runFinder(editForm.elements.title.value); },
+  'finder-pick': el => pickResult(+el.dataset.idx),
+  'finder-img': el => { editForm.elements.image.value = el.dataset.url; updatePreview(); renderGallery(); },
+  'refresh-price': () => doRefresh(detailId, false),
+  'refresh-all': async () => {
+    closeMenu();
+    const ids = state.categories.flatMap(c => c.items).filter(i => linkedPage(i) && !i.purchased).map(i => i.id);
+    if (!ids.length) { toast('Kein offenes Produkt ist mit Geizhals oder Idealo verknüpft.'); return; }
+    toast(`Aktualisiere ${ids.length} ${ids.length === 1 ? 'Preis' : 'Preise'}…`);
+    let ok = 0;
+    for (const id of ids) {
+      try { await refreshItem(id); ok++; } catch { /* einzelne Fehler überspringen */ }
+      await new Promise(r => setTimeout(r, 1200)); // Seiten nicht mit Anfragen überhäufen
+    }
+    toast(`${ok} von ${ids.length} Preisen aktualisiert.`);
+  },
+  'open-settings': () => {
+    closeMenu();
+    const f = document.getElementById('settings-form');
+    f.elements.proxy.value = settings.proxy || '';
+    document.getElementById('s-status').textContent = '';
+    openDialog(document.getElementById('settings-dialog'));
+  },
+  'test-connection': async el => {
+    const f = document.getElementById('settings-form');
+    const before = settings.proxy;
+    settings.proxy = f.elements.proxy.value.trim();
+    const st = document.getElementById('s-status');
+    st.className = 'finder-status is-busy'; st.textContent = 'Teste Verbindung zu Geizhals…';
+    el.classList.add('is-busy');
+    try {
+      const list = await webSearch('geizhals', 'Canon EOS');
+      st.className = 'finder-status'; st.textContent = `Verbindung funktioniert: ${list.length} Treffer von Geizhals.`;
+    } catch (e) {
+      st.className = 'finder-status is-error'; st.textContent = `Keine Verbindung (${e.message}).`;
+    } finally { settings.proxy = before; el.classList.remove('is-busy'); }
+  },
 };
 
 function moveCat(id, dir) {
@@ -1285,7 +1800,7 @@ const autoLink = document.getElementById('opt-autolink');
 autoLink.checked = !!settings.autoLink;
 autoLink.addEventListener('change', () => {
   settings.autoLink = autoLink.checked;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  saveSettings();
   toast(autoLink.checked ? 'Preisvergleich startet jetzt automatisch beim Öffnen.' : 'Preisvergleich startet nur noch per Klick.');
 });
 
@@ -1302,6 +1817,15 @@ document.getElementById('import-file').addEventListener('change', async e => {
   } catch {
     toast('Die Datei ist keine gültige Sicherung dieser Liste.');
   }
+});
+
+document.getElementById('settings-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = e.target.elements.proxy.value.trim();
+  if (v && !/^https:\/\//i.test(v)) { toast('Die Proxy-Adresse muss mit https:// beginnen.'); return; }
+  settings.proxy = v; saveSettings();
+  document.getElementById('settings-dialog').close();
+  toast(v ? 'Eigener Proxy gespeichert.' : 'Es werden wieder öffentliche Proxys verwendet.');
 });
 
 /* ================= Drag & Drop zum Umsortieren ================= */
