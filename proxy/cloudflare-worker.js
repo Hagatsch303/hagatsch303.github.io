@@ -3,8 +3,10 @@
  *
  * Wozu? Browser dürfen Geizhals- und Idealo-Seiten nicht direkt von einer anderen
  * Website aus lesen. Dieser Worker holt die Seite und gibt sie mit der nötigen
- * Freigabe (CORS) an die Wunschliste weiter. Er leitet NUR Anfragen an Geizhals und
- * Idealo weiter und nur für die unten eingetragenen Websites, ist also kein offener Proxy.
+ * Freigabe (CORS) an die Wunschliste weiter. Außer Geizhals und Idealo ruft er auch
+ * Shop-Seiten ab (Ersatz-Preisquelle). Er antwortet nur Anfragen von den unten
+ * eingetragenen Websites. Soll er nur bestimmte Shops abrufen, trage sie in
+ * ALLOWED_TARGET ein (Beispiel steht darunter).
  *
  * Einrichtung (ca. 5 Minuten):
  *  1. Kostenloses Konto auf https://dash.cloudflare.com anlegen.
@@ -22,8 +24,10 @@ const ALLOWED_ORIGINS = [
   'http://localhost:8000',
 ];
 
-// Seiten, die abgerufen werden dürfen
-const ALLOWED_TARGET = /^https:\/\/(www\.)?(geizhals\.(de|at|eu)|idealo\.(de|at))\//i;
+// Seiten, die abgerufen werden dürfen: alle https-Adressen (Geizhals, Idealo und Shop-Seiten)
+const ALLOWED_TARGET = /^https:\/\/[^/]+\//i;
+// Strenger, nur ausgewählte Seiten:
+// const ALLOWED_TARGET = /^https:\/\/(www\.)?(geizhals\.(de|at|eu)|idealo\.(de|at)|mpb\.com|eu\.mozaracing\.com|fanatec\.com)\//i;
 
 function corsHeaders(origin) {
   return {
@@ -43,7 +47,7 @@ export default {
 
     const target = new URL(request.url).searchParams.get('url') || '';
     if (!ALLOWED_TARGET.test(target)) {
-      return new Response('Nur Geizhals- und Idealo-Adressen erlaubt', { status: 400, headers: corsHeaders(origin) });
+      return new Response('Adresse nicht erlaubt', { status: 400, headers: corsHeaders(origin) });
     }
 
     const upstream = await fetch(target, {
