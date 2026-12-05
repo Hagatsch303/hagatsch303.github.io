@@ -1,1013 +1,1347 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liste</title>
-    <style>
-        body {
-            background-color: #e6e0d1;
-            font-family: Palatino, serif;
-            margin: 0;
-            padding-top: 20px;
-            padding-left:70px;
-            padding-right: 70px;
-            padding-bottom: 20px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            font-size: 50px;
-            letter-spacing: 3px;
-            font-weight: bold;
-            text-decoration: underline;
-            line-height: 3;
-        }
-        .three-blocks {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            align-items: flex-start;
-            margin-top: 24px;
-        }
-        .three-blocks .block {
-            background: rgb(255, 255, 255);
-            padding: 16px;
-            border-radius: 6px;
-            box-sizing: border-box;
-            flex: 1 1 220px;
-            max-width: 30%;
-            min-width: 180px;
-            text-align: left;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
-        .three-blocks .block h3 {
-            margin: 0 0 8px 0;
-            font-size: 20px;
-        }
-        .three-blocks .block p {
-            margin: 0;
-            font-size: 16px;
-            line-height: 1.4;
-        }
-        a {
-            color: #007BFF;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        menu {
-            text-align: right;
-            font-size: 30px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            left: auto;
-            background-color: #f9f9f9;
-            width: 220px;
-            min-width: 220px;
-            max-width: 220px;
-            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-            padding: 12px 16px;
-            z-index: 1;
-            border-radius: 6px;
-            text-align: right;
-            white-space: nowrap;
-        }
-        .dropdown-content a {
-            display: block;
-            padding: 6px 0;
-            margin: 0;
-            white-space: normal;
-            text-align: right;
-        }
-        .dropdown-content a:hover {
-            background: #eef;
-        }
-        #top-menu {
-            position: fixed;
-            top: 12px;
-            right: 12px;
-            z-index: 10000;
-        }
-        #top-menu .dropdown-content {
-            right: 0;
-            left: auto;
-        }
-        .dropdown-content a:hover {
-            color: #007BFF;
-            margin: 0 0 8px 0;
-            font-size: 20px;
-        }
-        .dropdown.active .dropdown-content {
-            display: block;
-        }
-        .hidden {
-            display: none !important;
-        }
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-        }
-        .overlay-content {
-            background: #fff;
-            border-radius: 8px;
-            padding: 20px;
-            max-width: 480px;
-            width: 90%;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.35);
-            text-align: left;
-        }
-        .overlay-content h2 {
-            margin-top: 0;
-        }
-        .overlay-content ul {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            max-height: 220px;
-            overflow-y: auto;
-            margin-bottom: 12px;
-        }
-        .overlay-content li {
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .overlay-content button {
-            background: #007BFF;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 12px;
-            cursor: pointer;
-        }
-        .overlay-content button.secondary {
-            background: #999;
-        }
-    </style>
-    <script>
-        // Save section data to localStorage
-        function saveSection(sectionId) {
-            const section = document.getElementById(sectionId);
-            const blocks = [];
-            section.querySelectorAll('.block').forEach(block => {
-                const title = block.querySelector('h3').textContent;
-                const img = block.querySelector('img:not([alt="Lens overlay"])');
-                const imageSrc = img.src;
-                const linkMatch = img.getAttribute('onclick').match(/location\.href='([^']+)'/);
-                const link = linkMatch ? linkMatch[1] : '';
-                const purchased = !block.querySelector('img[alt="Lens overlay"]').classList.contains('hidden');
-                blocks.push({title, imageSrc, link, purchased});
-            });
-            localStorage.setItem(sectionId, JSON.stringify(blocks));
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ECEEF1;
+  --surface: #FFFFFF;
+  --surface-2: #F6F7F9;
+  --ink: #1B1E23;
+  --muted: #5F6670;
+  --line: #D5DAE0;
+  --line-soft: #E6E9ED;
+  --accent: #2F5BEA;
+  --accent-ink: #FFFFFF;
+  --good: #1E7A4C;
+  --good-bg: #E3F2EA;
+  --bad: #B8382B;
+  --radius: 4px;
+  --font: "Century Gothic", "CenturyGothic", "Didact Gothic", "URW Gothic", "Avenir Next", sans-serif;
+  --shadow-pop: 0 12px 32px rgba(27, 30, 35, .18);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+button, input, select { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+a { color: var(--accent); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        // Load section data from localStorage
-        function loadSection(sectionId) {
-            const data = localStorage.getItem(sectionId);
-            if (!data) return;
-            const blocks = JSON.parse(data);
-            const section = document.getElementById(sectionId);
-            // Clear existing blocks
-            section.querySelectorAll('.three-blocks').forEach(tb => tb.remove());
-            // Add loaded blocks
-            blocks.forEach(blockData => {
-                const newBlock = createBlock(blockData);
-                appendBlockToSection(section, newBlock);
-            });
-        }
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+  font-size: 14px; letter-spacing: .01em; text-decoration: none; white-space: nowrap;
+  cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+}
+.btn:hover { border-color: var(--ink); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-primary:hover { background: #33373E; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-accent:hover { background: #2549C2; border-color: #2549C2; }
+.btn-danger { color: var(--bad); }
+.btn-danger:hover { border-color: var(--bad); }
+.btn-danger.is-armed { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn-quiet { border-color: transparent; background: transparent; }
+.btn-quiet:hover { background: rgba(27,30,35,.06); border-color: transparent; }
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.icon-btn:hover:not(:disabled) { background: rgba(27,30,35,.06); color: var(--ink); }
+.icon-btn:disabled { opacity: .3; cursor: default; }
+.icon-btn svg { width: 18px; height: 18px; }
+.icon-btn.danger:hover:not(:disabled) { color: var(--bad); }
 
-        // Create a block element from data
-        function createBlock(data) {
-            const newBlock = document.createElement('div');
-            newBlock.classList.add('block');
-            newBlock.innerHTML = `
-                <h3>${data.title}</h3>
-                <div class="dropdown" onclick="this.classList.toggle('active')">
-                    <menu>⁝</menu>
-                    <div class="dropdown-content">
-                        <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                            <br>
-                            <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                            <br>
-                            <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                            <br>
-                            <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                            <br>
-                            <a href="#option5" onclick="deleteBlock(event)">Block löschen</a>
-                    </div>
-                </div>
-                <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                    <img src="${data.imageSrc}" alt="${data.title}" style="width: 100%; height: auto; display: block; border-radius: 6px; transition: transform .18s;" onclick="location.href='${data.link}';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';">
-                    <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="${data.purchased ? '' : 'hidden'}" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='${data.link}';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06)';" onmouseout="this.style.transform='scale(1)';">
-                </div>
-            `;
-            return newBlock;
-        }
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(236, 238, 241, .92);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { display: flex; align-items: center; gap: 20px; min-height: 68px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.brand { font-size: 24px; letter-spacing: .04em; margin: 0; font-weight: 400; }
+.stats { color: var(--muted); font-size: 13px; display: flex; gap: 18px; flex-wrap: wrap; }
+.stats b { color: var(--ink); font-weight: 400; font-size: 15px; }
+.topbar .spacer { flex: 1; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 2px; }
+.segmented button { border: 0; background: transparent; padding: 0 12px; min-height: 34px; border-radius: 3px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.segmented button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.menu { position: relative; }
+.menu-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 280px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-pop); padding: 6px; display: none;
+}
+.menu.is-open .menu-pop { display: block; }
+.menu-pop button, .menu-pop label {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 3px; cursor: pointer; font-size: 14px;
+}
+.menu-pop button:hover, .menu-pop label:hover { background: var(--surface-2); }
+.menu-pop hr { border: 0; border-top: 1px solid var(--line-soft); margin: 6px 0; }
+.menu-pop svg { width: 16px; height: 16px; color: var(--muted); }
+.menu-pop input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 
-        // Append block to section, creating new three-blocks if needed
-        function appendBlockToSection(section, newBlock) {
-            const allThreeBlocks = section.querySelectorAll('.three-blocks');
-            let targetThreeBlocks = allThreeBlocks[allThreeBlocks.length - 1];
-            if (!targetThreeBlocks || targetThreeBlocks.children.length >= 3) {
-                targetThreeBlocks = document.createElement('div');
-                targetThreeBlocks.classList.add('three-blocks');
-                section.appendChild(targetThreeBlocks);
-            }
-            targetThreeBlocks.appendChild(newBlock);
-        }
+/* ---------- Categories ---------- */
+main { padding: 12px 0 80px; }
+.cat { padding-top: 44px; }
+.cat-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid var(--ink); }
+.cat-title { font-size: clamp(30px, 4vw, 44px); line-height: 1.05; font-weight: 400; letter-spacing: .01em; margin: 0; }
+.cat-count { color: var(--muted); font-size: 14px; padding-bottom: 4px; }
+.cat-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.cat-actions .btn { margin-right: 8px; }
+.cat-empty { color: var(--muted); padding: 8px 0 0; }
 
-        function toggleGrunImage(event) {
-            event.preventDefault();
-            const block = event.target.closest('.block');
-            if (block) {
-                const grunImage = block.querySelector('img[alt="Lens overlay"]');
-                if (grunImage) {
-                    grunImage.classList.toggle('hidden');
-                    const section = block.closest('[id]');
-                    if (section) {
-                        saveSection(section.id);
-                    }
-                }
-            }
-        }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 
-        // Run on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            const storedSections = Object.keys(localStorage).filter(key => key.endsWith('-section'));
-            storedSections.forEach(sectionId => {
-                let section = document.getElementById(sectionId);
-                if (!section) {
-                    const categoryName = sectionId.replace(/-section$/, '').replace(/-/g, ' ');
-                    section = document.createElement('div');
-                    section.id = sectionId;
-                    section.innerHTML = `
-                        <h1>${categoryName}</h1>
-                        <div class="dropdown" onclick="addNewBlock('${sectionId}')">
-                            <img src="https://cdn-icons-png.flaticon.com/512/7170/7170178.png" alt="Add Block" style="width: 60px; height: 60px; cursor: pointer; margin-left: 100px;">
-                        </div>
-                    `;
-                    document.body.appendChild(section);
-                }
-                loadSection(sectionId);
-            });
+/* ---------- Tiles ---------- */
+.tile {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  transition: border-color .15s, box-shadow .15s;
+}
+.tile:hover { border-color: #AEB5BE; box-shadow: 0 6px 18px rgba(27,30,35,.08); }
+.tile.is-dragging { opacity: .4; }
+.tile.is-drop-target { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.tile-main {
+  display: flex; flex-direction: column; flex: 1;
+  border: 0; padding: 0; margin: 0; background: transparent; text-align: left; cursor: pointer; border-radius: var(--radius);
+}
+.media {
+  position: relative; aspect-ratio: 1 / 1; background: var(--surface);
+  border-bottom: 1px solid var(--line-soft); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden;
+  display: grid; place-items: center;
+}
+.media img { width: 100%; height: 100%; object-fit: contain; padding: 14px; transition: transform .25s ease; }
+.tile:hover .media img { transform: scale(1.03); }
+.media .placeholder { display: none; color: #B4BAC2; }
+.media .placeholder svg { width: 44px; height: 44px; }
+.media.is-broken img, .media.is-empty img { display: none; }
+.media.is-broken .placeholder, .media.is-empty .placeholder { display: block; }
+.tile-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+.tile-title { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
+.price { font-size: 19px; letter-spacing: .01em; }
+.price.is-none { font-size: 13px; color: var(--muted); }
+.delta { font-size: 12px; white-space: nowrap; }
+.delta.down { color: var(--good); }
+.delta.up { color: var(--bad); }
+.delta.flat { color: var(--muted); }
+.spark { display: block; width: 100%; height: 30px; }
+.spark-empty { height: 30px; display: flex; align-items: center; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); }
 
-            ['kamera-section', 'sim-rig-section'].forEach(defaultSectionId => {
-                if (document.getElementById(defaultSectionId)) {
-                    if (!localStorage.getItem(defaultSectionId)) {
-                        saveSection(defaultSectionId);
-                    }
-                    loadSection(defaultSectionId);
-                }
-            });
-        });
+.badge {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 3px;
+  background: var(--good); color: #fff; font-size: 12px; pointer-events: none;
+}
+.badge svg { width: 12px; height: 12px; }
+.tile.is-bought .media img { opacity: .45; filter: grayscale(.6); }
+.tile.is-bought .price { color: var(--muted); }
 
-        // Close dropdowns when clicking outside        
-        document.addEventListener('click', function(event) {
-            const dropdowns = document.querySelectorAll('.dropdown');
-            dropdowns.forEach(dropdown => {
-                if (!dropdown.contains(event.target)) {
-                    dropdown.classList.remove('active');
-                }
-            });
-        });
+.tile-tools { position: absolute; right: 8px; top: 8px; z-index: 3; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.tile:hover .tile-tools, .tile:focus-within .tile-tools { opacity: 1; }
+@media (hover: none) { .tile-tools { opacity: 1; } }
+.tool {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: rgba(255,255,255,.95); color: var(--ink); cursor: pointer;
+}
+.tool:hover { border-color: var(--ink); }
+.tool svg { width: 16px; height: 16px; }
+.tool.is-on { background: var(--good); border-color: var(--good); color: #fff; }
 
-        // Edit block title function
-        function editBlockTitle(event) {
-            const block = event.target.closest('.block');
-            if (block) {
-                const titleElement = block.querySelector('h3');
-                const currentTitle = titleElement.textContent;
-                const newTitle = prompt("Neuen Titel eingeben:", currentTitle);
-                if (newTitle && newTitle.trim() !== "") {
-                    titleElement.textContent = newTitle.trim();
-                    const section = block.closest('[id]');
-                    if (section) {
-                        saveSection(section.id);
-                    }
-                }
-            }
-        }
+.tile-add {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 260px; border: 1px dashed #A9B0B9; border-radius: var(--radius);
+  background: transparent; color: var(--muted); cursor: pointer; font-size: 14px;
+}
+.tile-add:hover { border-color: var(--ink); color: var(--ink); background: rgba(255,255,255,.5); }
+.tile-add svg { width: 26px; height: 26px; }
 
-        // Edit block image function
-        function editBlockImage(event) {
-            const block = event.target.closest('.block');
-            if (block) {
-                const imageElement = block.querySelector('img:not([src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg"])');
-                const currentImage = imageElement.src;
-                const newImage = prompt("Neue Bild-URL eingeben:", currentImage);
-                if (newImage && newImage.trim() !== "") {
-                    imageElement.src = newImage.trim();
-                    const section = block.closest('[id]');
-                    if (section) {
-                        saveSection(section.id);
-                    }
-                }
-            }
-        }
+.empty-state { padding: 80px 0; text-align: center; color: var(--muted); }
+.empty-state p { margin: 0 0 16px; font-size: 17px; }
 
-        // Edit block link function
-        function editBlockLink(event) {
-            const block = event.target.closest('.block');
-            if (block) {
-                const imageElement = block.querySelector('img:not([src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg"])');
-                const currentLink = imageElement.getAttribute('onclick').match(/location\.href='([^']+)'/)[1];
-                const newLink = prompt("Neuen Link eingeben:", currentLink);
-                if (newLink && newLink.trim() !== "") {
-                    imageElement.setAttribute('onclick', "location.href='" + newLink.trim() + "'");
-                    const section = block.closest('[id]');
-                    if (section) {
-                        saveSection(section.id);
-                    }
-                }
-            }
-        }
+/* ---------- Modals ---------- */
+dialog.modal {
+  border: 0; padding: 0; border-radius: 6px; background: var(--surface); color: var(--ink);
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px);
+  box-shadow: var(--shadow-pop);
+}
+dialog.modal.wide { width: min(1000px, calc(100vw - 24px)); }
+dialog.modal::backdrop { background: rgba(27, 30, 35, .55); }
+dialog.modal[open] { animation: pop .18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.modal-inner { display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+.modal-head { display: flex; align-items: flex-start; gap: 16px; padding: 20px 20px 14px 24px; border-bottom: 1px solid var(--line-soft); }
+.modal-head h2 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.2; }
+.modal-head .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.modal-head .icon-btn { margin-left: auto; flex: none; }
+.modal-body { padding: 20px 24px; overflow-y: auto; }
+.modal-foot { display: flex; gap: 8px; align-items: center; padding: 14px 24px; border-top: 1px solid var(--line-soft); background: var(--surface-2); border-radius: 0 0 6px 6px; flex-wrap: wrap; }
+.modal-foot .spacer { flex: 1; }
 
-        // Delete block function
-        function deleteBlock(event) {
-            const block = event.target.closest('.block');
-            if (block) {
-                const section = block.closest('[id]');
-                block.remove();
-                if (section) {
-                    saveSection(section.id);
-                }
-            }
-        }
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field > span { font-size: 13px; color: var(--muted); }
+.field input[type="text"], .field input[type="url"], .field input[type="date"], .field select {
+  width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.field .hint { font-size: 12px; color: var(--muted); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.input-with-action { display: flex; gap: 6px; }
+.input-with-action input { flex: 1; min-width: 0; }
+.input-with-action .btn { min-height: 42px; padding: 0 12px; font-size: 13px; }
+.img-field { display: grid; grid-template-columns: 1fr 72px; gap: 12px; align-items: end; }
+.img-preview { width: 72px; height: 72px; border: 1px solid var(--line); border-radius: var(--radius); display: grid; place-items: center; overflow: hidden; margin-bottom: 16px; }
+.img-preview img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.img-preview.is-broken img, .img-preview.is-empty img { display: none; }
+.img-preview .placeholder { display: none; color: #B4BAC2; }
+.img-preview.is-broken .placeholder, .img-preview.is-empty .placeholder { display: block; }
+.check { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 0; }
+.check input { width: 18px; height: 18px; accent-color: var(--good); margin: 0; }
+fieldset.group { border: 0; border-top: 1px solid var(--line-soft); margin: 4px 0 0; padding: 16px 0 0; }
+fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
 
+/* Detail view */
+.detail { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; }
+.detail-media { aspect-ratio: 1 / 1; border: 1px solid var(--line-soft); border-radius: var(--radius); display: grid; place-items: center; overflow: hidden; position: relative; }
+.detail-media img { width: 100%; height: 100%; object-fit: contain; padding: 20px; }
+.detail-media .placeholder { display: none; color: #B4BAC2; }
+.detail-media .placeholder svg { width: 64px; height: 64px; }
+.detail-media.is-broken img, .detail-media.is-empty img { display: none; }
+.detail-media.is-broken .placeholder, .detail-media.is-empty .placeholder { display: block; }
+.detail-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
+.kpi { background: var(--surface); padding: 10px 12px; }
+.kpi .v { font-size: 20px; line-height: 1.2; }
+.kpi .v.small { font-size: 15px; color: var(--muted); }
+.kpi .l { font-size: 12px; color: var(--muted); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart-empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: var(--ink); color: #fff; border-radius: var(--radius);
+  padding: 6px 10px; font-size: 12px; line-height: 1.35; white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 12px)); display: none;
+}
+.tooltip strong { display: block; font-size: 15px; font-weight: 400; }
+.price-form { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; align-items: end; }
+.price-form .field { margin: 0; }
+.price-form .btn { min-height: 42px; }
+.compare { display: flex; flex-direction: column; gap: 10px; }
+.compare h3, .history h3 { margin: 0; font-size: 15px; font-weight: 400; }
+.compare-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.compare-note { font-size: 13px; color: var(--muted); margin: 0; }
+.history summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; }
+.history table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.history td, .history th { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: left; font-weight: 400; }
+.history th { color: var(--muted); font-size: 12px; }
+.history td.num, .history th.num { text-align: right; }
+.history .icon-btn { width: 32px; height: 32px; }
 
-        // Add a new block function
-        function addNewBlock(sectionId) {
-            const section = document.getElementById(sectionId);
-            const newBlock = createBlock({
-                title: 'Neuer Block',
-                imageSrc: 'https://www.mpb.com/media-service/e0e80504-cd5a-404e-a0e3-35a58d658511',
-                link: 'Leer',
-                purchased: false
-            });
-            appendBlockToSection(section, newBlock);
-            saveSection(sectionId);
-        }
+/* Toasts */
+.toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 14px; box-shadow: var(--shadow-pop); animation: pop .18s ease-out; pointer-events: auto; display: flex; gap: 14px; align-items: center; }
+.toast button { background: none; border: 0; color: #9DB4FF; cursor: pointer; padding: 0; font-size: 14px; }
 
-        function getAllCategories() {
-            return Array.from(document.querySelectorAll('div[id$="-section"]')).map(section => ({
-                id: section.id,
-                name: section.querySelector('h1')?.textContent.trim() || section.id.replace(/-section$/, ''),
-                blockCount: section.querySelectorAll('.block').length
-            }));
-        }
-
-        function showAddCategoryOverlay() {
-            const categories = getAllCategories();
-            const select = document.getElementById('add-category-position');
-            select.innerHTML = '<option value="">Am Ende</option>' + categories.map(c => `<option value="${c.id}">Vor ${c.name}</option>`).join('');
-            document.getElementById('add-category-name').value = '';
-            document.getElementById('add-category-overlay').classList.remove('hidden');
-        }
-
-        function closeAddCategoryOverlay() {
-            document.getElementById('add-category-overlay').classList.add('hidden');
-            document.getElementById('add-category-name').value = '';
-        }
-
-        function createCategorySection(categoryName, sectionId) {
-            const newSection = document.createElement('div');
-            newSection.id = sectionId;
-            newSection.innerHTML = `\n                <h1>${categoryName}</h1>\n                <div class="dropdown" onclick="addNewBlock('${sectionId}')">\n                    <img src="https://cdn-icons-png.flaticon.com/512/7170/7170178.png" alt="Add Block" style="width: 60px; height: 60px; cursor: pointer; margin-left: 100px;">\n                </div>\n            `;
-            return newSection;
-        }
-
-        function commitAddCategory() {
-            const name = document.getElementById('add-category-name').value.trim();
-            if (!name) {
-                alert('Bitte Namen der neuen Kategorie eingeben.');
-                return;
-            }
-            const sectionId = name.toLowerCase().replace(/\s+/g, '-') + '-section';
-            if (document.getElementById(sectionId)) {
-                alert('Eine Kategorie mit diesem Namen existiert bereits.');
-                return;
-            }
-            const positionId = document.getElementById('add-category-position').value;
-            const categoryNode = createCategorySection(name, sectionId);
-            if (positionId) {
-                const target = document.getElementById(positionId);
-                if (target && target.parentNode) {
-                    target.parentNode.insertBefore(categoryNode, target);
-                } else {
-                    document.body.appendChild(categoryNode);
-                }
-            } else {
-                document.body.appendChild(categoryNode);
-            }
-            saveSection(sectionId);
-            closeAddCategoryOverlay();
-            alert(`Kategorie "${name}" wurde hinzugefügt.`);
-        }
-
-        function listCategories() {
-            showAllCategoriesOverlay();
-        }
-
-        function moveCategory() {
-            const categories = getAllCategories();
-            if (categories.length < 2) {
-                alert('Mindestens zwei Kategorien erforderlich, um sie zu verschieben.');
-                return;
-            }
-            const listText = categories.map((c, i) => `${i+1}. ${c.name}`).join('\n');
-            const from = parseInt(prompt('Welche Kategorie verschieben? (Nummer)\n' + listText), 10);
-            if (!from || from < 1 || from > categories.length) {
-                alert('Ungültige Auswahl.');
-                return;
-            }
-            const to = parseInt(prompt('Zielposition auswählen (1 bis ' + categories.length + ')\n' + listText), 10);
-            if (!to || to < 1 || to > categories.length) {
-                alert('Ungültige Zielposition.');
-                return;
-            }
-            if (from === to) {
-                alert('Die Kategorie bleibt an der gleichen Stelle.');
-                return;
-            }
-            const sourceCategory = categories[from - 1];
-            const targetCategory = categories[to - 1];
-            const sourceNode = document.getElementById(sourceCategory.id);
-            if (!sourceNode) {
-                alert('Kategorie nicht gefunden.');
-                return;
-            }
-            sourceNode.parentNode.removeChild(sourceNode);
-            if (to > categories.length || !targetCategory || !document.getElementById(targetCategory.id)) {
-                document.body.appendChild(sourceNode);
-            } else {
-                const insertionNode = document.getElementById(targetCategory.id);
-                if (from < to) {
-                    insertionNode.parentNode.insertBefore(sourceNode, insertionNode.nextSibling);
-                } else {
-                    insertionNode.parentNode.insertBefore(sourceNode, insertionNode);
-                }
-            }
-            alert(`Kategorie "${sourceCategory.name}" wurde von Position ${from} zu ${to} verschoben.`);
-        }
-
-        let currentEditCategoryId = null;
-
-        function editCategory() {
-            showCategoryOverlay();
-        }
-
-        function showCategoryOverlay() {
-            const categories = getAllCategories();
-            if (!categories.length) {
-                alert('Keine Kategorien zum Bearbeiten vorhanden.');
-                return;
-            }
-            const list = document.getElementById('category-list');
-            list.innerHTML = '';
-            categories.forEach(category => {
-                const item = document.createElement('li');
-                item.innerHTML = `
-                    <span>${category.name} (${category.blockCount} Block(s))</span>
-                    <button onclick="selectCategoryToEdit('${category.id}'); return false;">Auswählen</button>
-                `;
-                list.appendChild(item);
-            });
-            currentEditCategoryId = categories[0]?.id || null;
-            document.getElementById('category-new-name').value = categories[0]?.name || '';
-            document.getElementById('category-overlay').classList.remove('hidden');
-        }
-
-        function closeCategoryOverlay() {
-            document.getElementById('category-overlay').classList.add('hidden');
-            currentEditCategoryId = null;
-            document.getElementById('category-new-name').value = '';
-        }
-
-        function showAllCategoriesOverlay() {
-            const categories = getAllCategories();
-            if (!categories.length) {
-                alert('Keine Kategorien vorhanden.');
-                return;
-            }
-            const list = document.getElementById('all-category-list');
-            list.innerHTML = '';
-            categories.forEach(category => {
-                const item = document.createElement('li');
-                item.textContent = `${category.name} (${category.blockCount} Block(s))`;
-                list.appendChild(item);
-            });
-            document.getElementById('all-category-overlay').classList.remove('hidden');
-        }
-
-        function closeAllCategoriesOverlay() {
-            document.getElementById('all-category-overlay').classList.add('hidden');
-        }
-
-        function selectCategoryToEdit(categoryId) {
-            const section = document.getElementById(categoryId);
-            if (!section) return;
-            currentEditCategoryId = categoryId;
-            const name = section.querySelector('h1')?.textContent.trim() || categoryId.replace(/-section$/, '');
-            document.getElementById('category-new-name').value = name;
-        }
-
-        function commitCategoryRename() {
-            if (!currentEditCategoryId) {
-                alert('Bitte zuerst eine Kategorie auswählen.');
-                return;
-            }
-            const newName = document.getElementById('category-new-name').value.trim();
-            if (!newName) {
-                alert('Bitte einen gültigen neuen Namen eingeben.');
-                return;
-            }
-            const newId = newName.toLowerCase().replace(/\s+/g, '-') + '-section';
-            if (newId !== currentEditCategoryId && document.getElementById(newId)) {
-                alert('Kategorie mit diesem Namen existiert bereits. Bitte einen anderen Namen wählen.');
-                return;
-            }
-            const section = document.getElementById(currentEditCategoryId);
-            if (!section) {
-                alert('Kategorie nicht gefunden.');
-                return;
-            }
-            const oldName = section.querySelector('h1')?.textContent.trim() || currentEditCategoryId.replace(/-section$/, '');
-            section.id = newId;
-            const header = section.querySelector('h1');
-            if (header) header.textContent = newName;
-
-            document.querySelectorAll('[onclick^="addNewBlock("]').forEach(btn => {
-                const onclickValue = btn.getAttribute('onclick');
-                if (onclickValue.includes(`addNewBlock('${currentEditCategoryId}')`)) {
-                    btn.setAttribute('onclick', `addNewBlock('${newId}')`);
-                }
-            });
-
-            const savedData = localStorage.getItem(currentEditCategoryId);
-            if (savedData !== null) {
-                localStorage.removeItem(currentEditCategoryId);
-                localStorage.setItem(newId, savedData);
-            }
-            saveSection(newId);
-            closeCategoryOverlay();
-            alert(`Kategorie "${oldName}" wurde in "${newName}" umbenannt.`);
-        }
-
-        function deleteCategory() {
-            const categories = getAllCategories();
-            if (categories.length === 0) {
-                alert('Keine Kategorien zum Löschen vorhanden.');
-                return;
-            }
-            const choice = prompt('Kategorie auswählen zum Löschen:\n' + categories.map(c => c.name).join('\n'));
-            if (!choice) return;
-            const category = categories.find(c => c.name.toLowerCase() === choice.trim().toLowerCase() || c.id.toLowerCase() === choice.trim().toLowerCase());
-            if (!category) {
-                alert('Kategorie nicht gefunden.');
-                return;
-            }
-            if (!confirm(`Kategorie "${category.name}" wirklich löschen?`)) return;
-            const section = document.getElementById(category.id);
-            if (section) section.remove();
-            localStorage.removeItem(category.id);
-            alert(`Kategorie "${category.name}" wurde gelöscht.`);
-        }
-
-    </script>
+@media (max-width: 820px) {
+  .wrap { padding: 0 16px; }
+  .detail { grid-template-columns: 1fr; }
+  .detail-media { max-width: 180px; }
+  .detail { gap: 18px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price-form { grid-template-columns: 1fr 1fr; }
+  .price-form .btn { grid-column: 1 / -1; }
+  .field-row { grid-template-columns: 1fr; }
+  .topbar { position: static; }
+  .topbar .wrap { gap: 10px 12px; }
+  .topbar .spacer { display: none; }
+  .brand { flex: 1 0 calc(100% - 64px); }
+  .menu { order: 1; }
+  .segmented { order: 2; }
+  .add-cat-btn { order: 3; }
+  .stats { order: 4; width: 100%; gap: 14px; }
+}
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile-body { padding: 10px; }
+  .price { font-size: 16px; }
+  .cat-actions { margin-left: 0; width: 100%; }
+  .cat-actions .btn { margin-right: auto; }
+  .modal-body { padding: 16px; }
+  .modal-foot { padding: 12px 16px; }
+  .modal-foot .spacer { display: none; }
+  .modal-foot .btn { flex: 1 1 auto; padding: 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
 </head>
 <body>
-    <div id="category-overlay" class="overlay hidden" onclick="if (event.target === this) closeCategoryOverlay();">
-        <div class="overlay-content">
-            <h2>Kategorie bearbeiten</h2>
-            <ul id="category-list"></ul>
-            <label for="category-new-name">Neuer Name:</label><br>
-            <input id="category-new-name" type="text" style="width:100%; padding: 8px; margin: 8px 0 12px;" />
-            <div style="display:flex; gap: 8px; justify-content:flex-end;">
-                <button class="secondary" onclick="closeCategoryOverlay(); return false;">Abbrechen</button>
-                <button onclick="commitCategoryRename(); return false;">Ändern</button>
-            </div>
-        </div>
-    </div>
 
-    <div id="all-category-overlay" class="overlay hidden" onclick="if (event.target === this) closeAllCategoriesOverlay();">
-        <div class="overlay-content">
-            <h2>Alle Kategorien</h2>
-            <ul id="all-category-list"></ul>
-            <div style="display:flex; gap: 8px; justify-content:flex-end;">
-                <button class="secondary" onclick="closeAllCategoriesOverlay(); return false;">Schließen</button>
-            </div>
-        </div>
-    </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+</svg>
 
-    <div id="add-category-overlay" class="overlay hidden" onclick="if (event.target === this) closeAddCategoryOverlay();">
-        <div class="overlay-content">
-            <h2>Neue Kategorie hinzufügen</h2>
-            <label for="add-category-name">Kategorie-Name:</label><br>
-            <input id="add-category-name" type="text" style="width:100%; padding: 8px; margin: 8px 0 12px;" />
-            <label for="add-category-position">Position:</label><br>
-            <select id="add-category-position" style="width:100%; padding: 8px; margin: 8px 0 12px;">
-                <option value="">Am Ende</option>
-            </select>
-            <div style="display:flex; gap: 8px; justify-content:flex-end;">
-                <button class="secondary" onclick="closeAddCategoryOverlay(); return false;">Abbrechen</button>
-                <button onclick="commitAddCategory(); return false;">Hinzufügen</button>
-            </div>
-        </div>
+<header class="topbar">
+  <div class="wrap">
+    <h1 class="brand">Wunschliste</h1>
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div class="spacer"></div>
+    <div class="segmented" role="group" aria-label="Produkte filtern">
+      <button type="button" data-action="filter" data-filter="all" aria-pressed="true">Alle</button>
+      <button type="button" data-action="filter" data-filter="open" aria-pressed="false">Offen</button>
+      <button type="button" data-action="filter" data-filter="bought" aria-pressed="false">Gekauft</button>
     </div>
+    <button type="button" class="btn btn-primary add-cat-btn" data-action="add-cat"><svg><use href="#i-plus"/></svg>Kategorie</button>
+    <div class="menu" id="main-menu">
+      <button type="button" class="icon-btn" data-action="toggle-menu" aria-haspopup="true" aria-expanded="false" aria-label="Weitere Optionen"><svg><use href="#i-more"/></svg></button>
+      <div class="menu-pop" role="menu">
+        <label><input type="checkbox" id="opt-autolink"> Preisvergleich beim Öffnen einer Kachel automatisch in neuem Tab starten</label>
+        <hr>
+        <button type="button" role="menuitem" data-action="export"><svg><use href="#i-download"/></svg>Sicherung herunterladen</button>
+        <button type="button" role="menuitem" data-action="import"><svg><use href="#i-upload"/></svg>Sicherung wiederherstellen</button>
+      </div>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </div>
+</header>
 
-    <div id="top-menu">
-        <div class="dropdown" onclick="this.classList.toggle('active')">
-            <button style="background:none;border:none;padding:0;cursor:pointer;">
-                <img src="https://devforum-uploads.s3.dualstack.us-east-2.amazonaws.com/uploads/original/4X/c/8/e/c8ed7e1f1d57c5f0efb0d65cf192d8992829d862.png" alt="Kategorien" style="width:48px;height:48px;display:block;" />
-            </button>
-            <div class="dropdown-content">
-                <a href="#" onclick="event.preventDefault(); showAddCategoryOverlay();">Kategorie hinzufügen</a><br>
-                <br>
-                <a href="#" onclick="event.preventDefault(); editCategory();">Kategorie umbenennen</a><br>
-                <br>
-                <a href="#" onclick="event.preventDefault(); moveCategory();">Kategorie verschieben</a><br>
-                <br>
-                <a href="#" onclick="event.preventDefault(); deleteCategory();">Kategorie löschen</a><br>
-                <br>
-                <a href="#" onclick="event.preventDefault(); showAllCategoriesOverlay();">Alle Kategorien anzeigen</a>
-            </div>
-        </div>
-    </div>
+<main>
+  <div class="wrap" id="board"></div>
+</main>
 
-    <h1>Kamera</h1>
-    <div class="dropdown" onclick="addNewBlock('kamera-section')">
-        <img src="https://cdn-icons-png.flaticon.com/512/7170/7170178.png" alt="Add Block" style="width: 60px; height: 60px; cursor: pointer; margin-left: 100px;">
+<!-- Produktansicht -->
+<dialog class="modal wide" id="detail-dialog" aria-labelledby="d-title">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <div>
+        <h2 id="d-title"></h2>
+        <p class="sub" id="d-sub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
+    <div class="modal-body">
+      <div class="detail">
+        <div class="detail-media" id="d-media">
+          <img id="d-img" alt="">
+          <span class="placeholder"><svg><use href="#i-image"/></svg></span>
+        </div>
+        <div class="detail-side">
+          <div class="kpis" id="d-kpis"></div>
+          <div>
+            <div class="chart" id="d-chart"></div>
+          </div>
+          <form class="price-form" id="price-form" autocomplete="off">
+            <label class="field"><span>Preis eintragen (€)</span><input type="text" inputmode="decimal" id="price-input" placeholder="z. B. 899,90" required></label>
+            <label class="field"><span>Datum</span><input type="date" id="price-date" required></label>
+            <button type="submit" class="btn btn-primary">Preis speichern</button>
+          </form>
+          <section class="compare" aria-labelledby="cmp-h">
+            <h3 id="cmp-h">Preisvergleich</h3>
+            <div class="compare-buttons" id="d-compare"></div>
+            <p class="compare-note" id="d-compare-note"></p>
+          </section>
+          <details class="history" id="d-history"></details>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="d-toggle-bought" data-action="detail-toggle-bought"></button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-action="detail-edit"><svg><use href="#i-edit"/></svg>Bearbeiten</button>
+    </div>
+  </div>
+</dialog>
 
-    <div id="kamera-section">
-    <div class="three-blocks">
-        <div class="block">
-            <h3>Canon EOS 90D</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                        <br>
-                        <a href="#option5" onclick="deleteBlock(event)">Block löschen</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.mpb.com/media-service/e0e80504-cd5a-404e-a0e3-35a58d658511" alt="Canon EOS 90D" style="width: 100%; height: auto; display: block; border-radius: 6px; transition: transform .18s;" onclick="location.href='https://www.mpb.com/de-de/produkt/canon-eos-90d';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.02)';" onmouseout="this.style.transform='scale(1)';">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.mpb.com/de-de/produkt/canon-eos-90d';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06)';" onmouseout="this.style.transform='scale(1)';">
-            </div>
-        </div>
-        <div class="block">
-            <h3>DJI RS 3 Mini</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www-cdn.djiits.com/dps/1b12984440109fe55032bdf6df3dbc75.jpg" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.amazon.de/dp/B0BLD1KBHQ?m=A3JWKAKR8XB7XF&tag=idealode-am-pk-21&ascsubtag=2025-10-23_db96ba8433402e10c94ebc36798a8ea4b9303dedb5124ad38f241d8026518832&th=1&psc=1'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.amazon.de/dp/B0BLD1KBHQ?m=A3JWKAKR8XB7XF&tag=idealode-am-pk-21&ascsubtag=2025-10-23_db96ba8433402e10c94ebc36798a8ea4b9303dedb5124ad38f241d8026518832&th=1&psc=1';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-        <div class="block">
-            <h3>Canon EF 50mm f/1.8 STM</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.mpb.com/media-service/a0a3e1f5-3474-4909-b505-9fe6c37b88ce" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.mpb.com/de-de/produkt-canon-ef-50mm-f-1-8-stm'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.mpb.com/de-de/produkt-canon-ef-50mm-f-1-8-stm';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
+<!-- Produkt bearbeiten -->
+<dialog class="modal" id="edit-dialog" aria-labelledby="e-title">
+  <form class="modal-inner" id="edit-form" autocomplete="off" novalidate>
+    <div class="modal-head">
+      <h2 id="e-title">Produkt bearbeiten</h2>
+      <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
-    <div class="three-blocks">
-        <div class="block">
-            <h3>Cinema-Objektiv</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.mpb.com/media-service/00765a50-7263-4d07-a2b4-1cbc6cd402d4" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Cinema-Objektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Cinema-Objektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
+    <div class="modal-body">
+      <label class="field"><span>Name</span><input type="text" name="title" required placeholder="z. B. Canon EOS 90D"></label>
+      <div class="img-field">
+        <label class="field"><span>Bild-Adresse (URL)</span><input type="url" name="image" placeholder="https://…"></label>
+        <div class="img-preview" id="e-preview"><img alt=""><span class="placeholder"><svg width="28" height="28"><use href="#i-image"/></svg></span></div>
+      </div>
+      <label class="field"><span>Shop-Link</span><input type="url" name="link" placeholder="https://…"></label>
+      <fieldset class="group">
+        <legend>Preisvergleich</legend>
+        <label class="field"><span>Geizhals-Produktseite</span>
+          <div class="input-with-action"><input type="url" name="geizhals" placeholder="https://geizhals.de/…"><button type="button" class="btn" data-action="search-site" data-site="geizhals"><svg><use href="#i-search"/></svg>Suchen</button></div>
+        </label>
+        <label class="field"><span>Idealo-Produktseite</span>
+          <div class="input-with-action"><input type="url" name="idealo" placeholder="https://www.idealo.de/…"><button type="button" class="btn" data-action="search-site" data-site="idealo"><svg><use href="#i-search"/></svg>Suchen</button></div>
+          <span class="hint">Ohne Link wird automatisch nach dem Produktnamen gesucht. Geizhals hat Vorrang, wenn beide hinterlegt sind.</span>
+        </label>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Einordnung</legend>
+        <div class="field-row">
+          <label class="field"><span>Kategorie</span><select name="category"></select></label>
+          <label class="field"><span>Wunschpreis (€, optional)</span><input type="text" inputmode="decimal" name="target" placeholder="z. B. 750"></label>
         </div>
-        <div class="block">
-            <h3>Telezoomobjektiv</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.mpb.com/media-service/1d78ccb1-dd86-400e-9f0c-134152278a72" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Telezoomobjektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Telezoomobjektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-        <div class="block">
-            <h3>Field Monitor</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="Fieldmonitor.png" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.rollei.de/products/viltrox-dc-l1-7-kamera-monitor-26906?variant=55201811661182&gad_source=1&gad_campaignid=18572423674&gclid=CjwKCAjwx-zHBhBhEiwA7Kjq61mFGIKTIIzBX6uswC-OGIq9fzB54EozQE8i-Zo5EZD1kcdnic9ZJBoC6UUQAvD_BwE#beschreibung'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.rollei.de/products/viltrox-dc-l1-7-kamera-monitor-26906?variant=55201811661182&gad_source=1&gad_campaignid=18572423674&gclid=CjwKCAjwx-zHBhBhEiwA7Kjq61mFGIKTIIzBX6uswC-OGIq9fzB54EozQE8i-Zo5EZD1kcdnic9ZJBoC6UUQAvD_BwE#beschreibung';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
+        <label class="check"><input type="checkbox" name="purchased"> Bereits gekauft</label>
+      </fieldset>
     </div>
-    <div class="three-blocks">
-        <div class="block">
-            <h3>Rode Videomic</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.alternate.de/p/600x600/k/Rode_Microphones_VideoMic_Rycote__Mikrofon@@kp-rac.jpg" alt="Rode Videomic" style="width: 100%; height: auto; display: block; border-radius: 6px; transition: transform .18s;" onclick="location.href='https://www.idealo.de/preisvergleich/OffersOfProduct/201560971_-videomic-rycote-rode.html';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.idealo.de/preisvergleich/OffersOfProduct/201560971_-videomic-rycote-rode.html';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06)';" onmouseout="this.style.transform='scale(1)';">
-            </div>
-        </div>
-        <div class="block">
-            <h3>Kamera Cage</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://m.media-amazon.com/images/I/71tenn4ljjL._AC_SY450_.jpg" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.amazon.de/s?k=canon+90d+cage&adgrpid=76717719568&hvadid=676537387322&hvdev=c&hvexpln=0&hvlocphy=9043634&hvnetw=g&hvocijid=5041925651348628804--&hvqmt=e&hvrand=5041925651348628804&hvtargid=kwd-831950306843&hydadcr=20956_2308496&mcid=136d5ec02067385ba51e113fbc685420&tag=googhydr08-21&ref=pd_sl_8eo9mxsamr_e'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.amazon.de/s?k=canon+90d+cage&adgrpid=76717719568&hvadid=676537387322&hvdev=c&hvexpln=0&hvlocphy=9043634&hvnetw=g&hvocijid=5041925651348628804--&hvqmt=e&hvrand=5041925651348628804&hvtargid=kwd-831950306843&hydadcr=20956_2308496&mcid=136d5ec02067385ba51e113fbc685420&tag=googhydr08-21&ref=pd_sl_8eo9mxsamr_e';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-        <div class="block">
-            <h3>LP-E6N Akku</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://m.media-amazon.com/images/I/71ot-ax0x+L._AC_SY450_.jpg" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.amazon.de/Blumax-Canon-LP-E6N-2040mAh-Infochip/dp/B01GVOYAI6?__mk_de_DE=ÅMÅŽÕÑ&crid=344BM9EYSY8NK&dib=eyJ2IjoiMSJ9.GDvcZWXklp104jshuOQj5k0KbPnfdKh598s1g_gwOxgP7RCrkkuReRN2p17XqF-SbQKUfdjk9fvKnoBmP3QZMQfmKd1y6R7cd0_UeK9UVJ29Li1YGqMC89N9gqk6cZgPTFkyONefUtR4PBbHVwMpFo7XFAYSYC_TAF4pzgoJOw6bBaPC9e1MS3arzRTQ4Ei0bafCYfCaF5Qbtz9WlQbOXdf0eBOm2-RNApkVp_ruQzM.VrWuISoY5tvHwmtE80kkaSkRmrznwjyKpIhf0HhSq9w&dib_tag=se&keywords=Lp%2Be6n&qid=1761313248&sprefix=lp%2Be6n%2Caps%2C74&sr=8-6&th=1'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.amazon.de/Blumax-Canon-LP-E6N-2040mAh-Infochip/dp/B01GVOYAI6?__mk_de_DE=ÅMÅŽÕÑ&crid=344BM9EYSY8NK&dib=eyJ2IjoiMSJ9.GDvcZWXklp104jshuOQj5k0KbPnfdKh598s1g_gwOxgP7RCrkkuReRN2p17XqF-SbQKUfdjk9fvKnoBmP3QZMQfmKd1y6R7cd0_UeK9UVJ29Li1YGqMC89N9gqk6cZgPTFkyONefUtR4PBbHVwMpFo7XFAYSYC_TAF4pzgoJOw6bBaPC9e1MS3arzRTQ4Ei0bafCYfCaF5Qbtz9WlQbOXdf0eBOm2-RNApkVp_ruQzM.VrWuISoY5tvHwmtE80kkaSkRmrznwjyKpIhf0HhSq9w&dib_tag=se&keywords=Lp%2Be6n&qid=1761313248&sprefix=lp%2Be6n%2Caps%2C74&sr=8-6&th=1';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger" id="e-delete" data-action="delete-item"><svg><use href="#i-trash"/></svg>Löschen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-action="close-dialog">Abbrechen</button>
+      <button type="submit" class="btn btn-primary">Speichern</button>
     </div>
-    <div class="three-blocks">
-        <div class="block">
-            <h3>Kamera Rucksack</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://m.media-amazon.com/images/I/81kXEwgnO5L._AC_SY450_.jpg" alt="Image 1" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.amazon.de/Kamerarucksack-kameratasche-Wasserfeste-Fotorucksack-Stativhalter/dp/B0BW42GWDH?c=ts&dib=eyJ2IjoiMSJ9.XLzJTlYrJ0juxDJ5O9DNHbIYFeAflSWph7FFnroO-UsjbGEkniXrnNKYPnQEaofZBeCj79vUwlHpn4q7JF6I80hmKDO5QwJJYTmzJW_xk1dbWJ8LA9ji3nacYl-Nv5J0f4QgEK5iX_mzpH7Vf1ZrlM7y7ij2YnKiVyIXvGmN2RWvNbjDZxO6Zb_LSbKzWe5PrUom_5C0T3WxePmcHeccdWqzb6IzxIoLspXdH0aBxb4.DgwXxNcUAV4aEXJJ3Q2gUwAbrTYDQ70olio7GE3f6zQ&dib_tag=se&keywords=Kamerarucksäcke&qid=1761314291&s=photo&sr=1-13&ts_id=4175416031&th=1'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.amazon.de/Kamerarucksack-kameratasche-Wasserfeste-Fotorucksack-Stativhalter/dp/B0BW42GWDH?c=ts&dib=eyJ2IjoiMSJ9.XLzJTlYrJ0juxDJ5O9DNHbIYFeAflSWph7FFnroO-UsjbGEkniXrnNKYPnQEaofZBeCj79vUwlHpn4q7JF6I80hmKDO5QwJJYTmzJW_xk1dbWJ8LA9ji3nacYl-Nv5J0f4QgEK5iX_mzpH7Vf1ZrlM7y7ij2YnKiVyIXvGmN2RWvNbjDZxO6Zb_LSbKzWe5PrUom_5C0T3WxePmcHeccdWqzb6IzxIoLspXdH0aBxb4.DgwXxNcUAV4aEXJJ3Q2gUwAbrTYDQ70olio7GE3f6zQ&dib_tag=se&keywords=Kamerarucksäcke&qid=1761314291&s=photo&sr=1-13&ts_id=4175416031&th=1';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-       
-    </div>
+  </form>
+</dialog>
 
+<!-- Kategorie -->
+<dialog class="modal" id="cat-dialog" aria-labelledby="c-title">
+  <form class="modal-inner" id="cat-form" autocomplete="off" novalidate>
+    <div class="modal-head">
+      <h2 id="c-title">Neue Kategorie</h2>
+      <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
+    <div class="modal-body">
+      <label class="field"><span>Name</span><input type="text" name="name" required placeholder="z. B. Audio"></label>
+      <label class="field" id="c-pos-field"><span>Position</span><select name="position"></select></label>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-action="close-dialog">Abbrechen</button>
+      <button type="submit" class="btn btn-primary" id="c-submit">Kategorie anlegen</button>
+    </div>
+  </form>
+</dialog>
 
-    <H1>Sim Rig</H1>
-    <div class="dropdown" onclick="addNewBlock('sim-rig-section')">
-        <img src="https://cdn-icons-png.flaticon.com/512/7170/7170178.png" alt="Add Block" style="width: 60px; height: 60px; cursor: pointer; margin-left: 100px;">
+<!-- Bestätigen -->
+<dialog class="modal" id="confirm-dialog" aria-labelledby="cf-title">
+  <div class="modal-inner">
+    <div class="modal-head"><h2 id="cf-title"></h2></div>
+    <div class="modal-body"><p id="cf-text" style="margin:0"></p></div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="cf-cancel">Abbrechen</button>
+      <button type="button" class="btn btn-danger is-armed" id="cf-ok"></button>
     </div>
-    <div id="sim-rig-section">
-    <div class="three-blocks">
-        <div class="block">
-            <h3>R9 V3 Lenkradbasis</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/R9_V3-1.webp?v=1754989716&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/r9-wheelbase'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/r9-wheelbase';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-        <div class="block">
-            <h3>MOZA CS V2P Lenkrad</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/CS_V2P_Steering_Wheel-1_172595d8-cbaf-4d80-b6e4-99b80e9160f1.webp?v=1752746480&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/cs-v2p-wheel'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/cs-v2p-wheel';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-        <div class="block">
-            <h3>ClubSport Pedals V3 Inverted</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://www.fanatec.com/_next/image?url=https%3A%2F%2Fassets.fanatec.com%2Fimage%2Fupload%2Fc_fill%2Cq_auto%2Ch_1333%2Cw_2000%2Fproducts%2FPedals%2FCSP_V3i%2FCSP_V3i-01.webp&w=1920&q=85" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://www.fanatec.com/eu/en/p/pedals/csp_v3i/clubsport-pedals-v3-inverted'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://www.fanatec.com/eu/en/p/pedals/csp_v3i/clubsport-pedals-v3-inverted';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Daten ================= */
+const STORE_KEY = 'wunschliste:v2';
+const SETTINGS_KEY = 'wunschliste:settings';
+const DEFAULTS = [
+  {
+    "legacyId": "kamera-section",
+    "name": "Kamera",
+    "items": [
+      {
+        "title": "Canon EOS 90D",
+        "image": "https://www.mpb.com/media-service/e0e80504-cd5a-404e-a0e3-35a58d658511",
+        "link": "https://www.mpb.com/de-de/produkt/canon-eos-90d"
+      },
+      {
+        "title": "DJI RS 3 Mini",
+        "image": "https://www-cdn.djiits.com/dps/1b12984440109fe55032bdf6df3dbc75.jpg",
+        "link": "https://www.amazon.de/dp/B0BLD1KBHQ?m=A3JWKAKR8XB7XF&tag=idealode-am-pk-21&ascsubtag=2025-10-23_db96ba8433402e10c94ebc36798a8ea4b9303dedb5124ad38f241d8026518832&th=1&psc=1"
+      },
+      {
+        "title": "Canon EF 50mm f/1.8 STM",
+        "image": "https://www.mpb.com/media-service/a0a3e1f5-3474-4909-b505-9fe6c37b88ce",
+        "link": "https://www.mpb.com/de-de/produkt-canon-ef-50mm-f-1-8-stm"
+      },
+      {
+        "title": "Cinema-Objektiv",
+        "image": "https://www.mpb.com/media-service/00765a50-7263-4d07-a2b4-1cbc6cd402d4",
+        "link": "https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Cinema-Objektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC"
+      },
+      {
+        "title": "Telezoomobjektiv",
+        "image": "https://www.mpb.com/media-service/1d78ccb1-dd86-400e-9f0c-134152278a72",
+        "link": "https://www.mpb.com/de-de/kategorie/foto-video-objektive/dslr-objektive/dslr-canon-kompatible-objektiv?filterQuery[modelProductType]=Telezoomobjektiv&filterQuery[modelLensMountModelSpecificationPhrase]=Canon%20EF&sort[productPrice]=ASC"
+      },
+      {
+        "title": "Field Monitor",
+        "image": "Fieldmonitor.png",
+        "link": "https://www.rollei.de/products/viltrox-dc-l1-7-kamera-monitor-26906?variant=55201811661182&gad_source=1&gad_campaignid=18572423674&gclid=CjwKCAjwx-zHBhBhEiwA7Kjq61mFGIKTIIzBX6uswC-OGIq9fzB54EozQE8i-Zo5EZD1kcdnic9ZJBoC6UUQAvD_BwE#beschreibung"
+      },
+      {
+        "title": "Rode Videomic",
+        "image": "https://www.alternate.de/p/600x600/k/Rode_Microphones_VideoMic_Rycote__Mikrofon@@kp-rac.jpg",
+        "link": "https://www.idealo.de/preisvergleich/OffersOfProduct/201560971_-videomic-rycote-rode.html"
+      },
+      {
+        "title": "Kamera Cage",
+        "image": "https://m.media-amazon.com/images/I/71tenn4ljjL._AC_SY450_.jpg",
+        "link": "https://www.amazon.de/s?k=canon+90d+cage&adgrpid=76717719568&hvadid=676537387322&hvdev=c&hvexpln=0&hvlocphy=9043634&hvnetw=g&hvocijid=5041925651348628804--&hvqmt=e&hvrand=5041925651348628804&hvtargid=kwd-831950306843&hydadcr=20956_2308496&mcid=136d5ec02067385ba51e113fbc685420&tag=googhydr08-21&ref=pd_sl_8eo9mxsamr_e"
+      },
+      {
+        "title": "LP-E6N Akku",
+        "image": "https://m.media-amazon.com/images/I/71ot-ax0x+L._AC_SY450_.jpg",
+        "link": "https://www.amazon.de/Blumax-Canon-LP-E6N-2040mAh-Infochip/dp/B01GVOYAI6?__mk_de_DE=ÅMÅŽÕÑ&crid=344BM9EYSY8NK&dib=eyJ2IjoiMSJ9.GDvcZWXklp104jshuOQj5k0KbPnfdKh598s1g_gwOxgP7RCrkkuReRN2p17XqF-SbQKUfdjk9fvKnoBmP3QZMQfmKd1y6R7cd0_UeK9UVJ29Li1YGqMC89N9gqk6cZgPTFkyONefUtR4PBbHVwMpFo7XFAYSYC_TAF4pzgoJOw6bBaPC9e1MS3arzRTQ4Ei0bafCYfCaF5Qbtz9WlQbOXdf0eBOm2-RNApkVp_ruQzM.VrWuISoY5tvHwmtE80kkaSkRmrznwjyKpIhf0HhSq9w&dib_tag=se&keywords=Lp%2Be6n&qid=1761313248&sprefix=lp%2Be6n%2Caps%2C74&sr=8-6&th=1"
+      },
+      {
+        "title": "Kamera Rucksack",
+        "image": "https://m.media-amazon.com/images/I/81kXEwgnO5L._AC_SY450_.jpg",
+        "link": "https://www.amazon.de/Kamerarucksack-kameratasche-Wasserfeste-Fotorucksack-Stativhalter/dp/B0BW42GWDH?c=ts&dib=eyJ2IjoiMSJ9.XLzJTlYrJ0juxDJ5O9DNHbIYFeAflSWph7FFnroO-UsjbGEkniXrnNKYPnQEaofZBeCj79vUwlHpn4q7JF6I80hmKDO5QwJJYTmzJW_xk1dbWJ8LA9ji3nacYl-Nv5J0f4QgEK5iX_mzpH7Vf1ZrlM7y7ij2YnKiVyIXvGmN2RWvNbjDZxO6Zb_LSbKzWe5PrUom_5C0T3WxePmcHeccdWqzb6IzxIoLspXdH0aBxb4.DgwXxNcUAV4aEXJJ3Q2gUwAbrTYDQ70olio7GE3f6zQ&dib_tag=se&keywords=Kamerarucksäcke&qid=1761314291&s=photo&sr=1-13&ts_id=4175416031&th=1"
+      }
+    ]
+  },
+  {
+    "legacyId": "sim-rig-section",
+    "name": "Sim Rig",
+    "items": [
+      {
+        "title": "R9 V3 Lenkradbasis",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/R9_V3-1.webp?v=1754989716&width=600",
+        "link": "https://eu.mozaracing.com/de/products/r9-wheelbase"
+      },
+      {
+        "title": "MOZA CS V2P Lenkrad",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/CS_V2P_Steering_Wheel-1_172595d8-cbaf-4d80-b6e4-99b80e9160f1.webp?v=1752746480&width=600",
+        "link": "https://eu.mozaracing.com/de/products/cs-v2p-wheel"
+      },
+      {
+        "title": "ClubSport Pedals V3 Inverted",
+        "image": "https://www.fanatec.com/_next/image?url=https%3A%2F%2Fassets.fanatec.com%2Fimage%2Fupload%2Fc_fill%2Cq_auto%2Ch_1333%2Cw_2000%2Fproducts%2FPedals%2FCSP_V3i%2FCSP_V3i-01.webp&w=1920&q=85",
+        "link": "https://www.fanatec.com/eu/en/p/pedals/csp_v3i/clubsport-pedals-v3-inverted"
+      },
+      {
+        "title": "MOZA HGP Shifter",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/MOZA-HGP-Shifter-1.png?v=1754465645&width=600",
+        "link": "https://eu.mozaracing.com/de/products/hgp-shifter"
+      },
+      {
+        "title": "MOZA SGP Sequential Shifter",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/MOZA-SGP-Sequential-Shifter-5.webp?v=1751281057&width=600",
+        "link": "https://eu.mozaracing.com/de/products/sgp-shifter"
+      },
+      {
+        "title": "MOZA HBP Handbrake",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/MOZA-HBP-Handbrake-1.webp?v=1751281058&width=600",
+        "link": "https://eu.mozaracing.com/de/products/hbp-handbrake"
+      },
+      {
+        "title": "MOZA Multi-Function Stalks",
+        "image": "https://eu.mozaracing.com/cdn/shop/files/Multi-function-Stalks-1.png?v=1751281057&width=600",
+        "link": "https://eu.mozaracing.com/de/products/multi-function-stalks"
+      }
+    ]
+  }
+];
+
+const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+const eur0 = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const dateFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dateShort = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => { u = String(u || '').trim(); if (!u) return ''; if (/^javascript:|^data:text/i.test(u)) return ''; return u; };
+const titleCase = s => s.replace(/\b\p{L}/gu, c => c.toUpperCase());
+
+function parsePrice(raw) {
+  let s = String(raw || '').replace(/[€\s]/g, '');
+  if (!s) return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : NaN;
+}
+
+function normItem(i) {
+  return {
+    id: i.id || uid(),
+    title: String(i.title || 'Ohne Namen').trim(),
+    image: i.image || '',
+    link: i.link && i.link !== 'Leer' ? i.link : '',
+    geizhals: i.geizhals || '',
+    idealo: i.idealo || '',
+    purchased: !!i.purchased,
+    target: Number.isFinite(+i.target) && +i.target > 0 ? +i.target : null,
+    prices: (Array.isArray(i.prices) ? i.prices : [])
+      .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.d) && Number.isFinite(+p.p))
+      .map(p => ({ d: p.d, p: +p.p }))
+      .sort((a, b) => a.d.localeCompare(b.d)),
+  };
+}
+function normalize(s) {
+  const cats = Array.isArray(s?.categories) ? s.categories : [];
+  return { categories: cats.map(c => ({ id: c.id || uid(), name: String(c.name || 'Kategorie'), items: (c.items || []).map(normItem) })) };
+}
+
+/* Übernahme der Daten aus der alten Version der Seite (localStorage-Schlüssel "*-section") */
+function migrateLegacy() {
+  const readOld = key => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : null; } catch { return null; } };
+  const fromOld = o => ({ title: o.title, image: o.imageSrc, link: o.link, purchased: o.purchased });
+  const used = new Set();
+  const categories = DEFAULTS.map(d => {
+    used.add(d.legacyId);
+    const old = readOld(d.legacyId);
+    return { name: d.name, items: old ? old.map(fromOld) : d.items };
+  });
+  Object.keys(localStorage)
+    .filter(k => k.endsWith('-section') && !used.has(k))
+    .forEach(k => {
+      const old = readOld(k);
+      if (old) categories.push({ name: titleCase(k.replace(/-section$/, '').replace(/-/g, ' ')), items: old.map(fromOld) });
+    });
+  return normalize({ categories });
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return normalize(JSON.parse(raw));
+  } catch (e) { console.warn('Gespeicherte Daten konnten nicht gelesen werden', e); }
+  const s = migrateLegacy();
+  persist(s);
+  return s;
+}
+function persist(s = state) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+  catch (e) { toast('Speichern fehlgeschlagen: Der Browser-Speicher ist voll oder gesperrt.'); }
+}
+
+let state = loadState();
+let settings = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })();
+let filter = 'all';
+
+function findItem(id) {
+  for (const cat of state.categories) {
+    const idx = cat.items.findIndex(i => i.id === id);
+    if (idx > -1) return { cat, item: cat.items[idx], idx };
+  }
+  return null;
+}
+const findCat = id => state.categories.find(c => c.id === id);
+
+/* ================= Preisvergleich ================= */
+const isGeizhals = u => /^https?:\/\/([a-z0-9-]+\.)*geizhals\.(de|at|eu)\//i.test(u || '');
+const isIdealo = u => /^https?:\/\/([a-z0-9-]+\.)*idealo\.(de|at)\//i.test(u || '');
+const searchUrl = (site, q) => site === 'geizhals'
+  ? `https://geizhals.de/?fs=${encodeURIComponent(q)}`
+  : `https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${encodeURIComponent(q)}`;
+
+/* Liefert die Vergleichsziele in Prioritätsreihenfolge: verknüpfte Produktseite vor Suche, Geizhals vor Idealo. */
+function compareTargets(item) {
+  const gh = item.geizhals || (isGeizhals(item.link) ? item.link : '');
+  const id = item.idealo || (isIdealo(item.link) ? item.link : '');
+  const t = [];
+  if (gh) t.push({ site: 'geizhals', name: 'Geizhals', url: gh, linked: true });
+  if (id) t.push({ site: 'idealo', name: 'Idealo', url: id, linked: true });
+  if (!gh) t.push({ site: 'geizhals', name: 'Geizhals', url: searchUrl('geizhals', item.title), linked: false });
+  if (!id) t.push({ site: 'idealo', name: 'Idealo', url: searchUrl('idealo', item.title), linked: false });
+  return t;
+}
+
+/* ================= Preis-Kennzahlen ================= */
+function priceInfo(item) {
+  const ps = item.prices;
+  if (!ps.length) return null;
+  const last = ps[ps.length - 1];
+  const prev = ps.length > 1 ? ps[ps.length - 2] : null;
+  const vals = ps.map(p => p.p);
+  return {
+    current: last.p, date: last.d,
+    min: Math.min(...vals), max: Math.max(...vals),
+    delta: prev && prev.p > 0 ? (last.p - prev.p) / prev.p : null,
+  };
+}
+function deltaHtml(delta) {
+  if (delta === null) return '';
+  const pct = Math.abs(delta * 100);
+  const txt = pct < 0.05 ? '±0 %' : `${pct.toLocaleString('de-DE', { maximumFractionDigits: pct < 10 ? 1 : 0 })} %`;
+  if (pct < 0.05) return `<span class="delta flat" title="Unverändert seit dem letzten Eintrag">${txt}</span>`;
+  return delta < 0
+    ? `<span class="delta down" title="Günstiger als beim letzten Eintrag">▼ ${txt}</span>`
+    : `<span class="delta up" title="Teurer als beim letzten Eintrag">▲ ${txt}</span>`;
+}
+
+/* ================= Rendering: Übersicht ================= */
+const board = document.getElementById('board');
+
+function sparkline(prices) {
+  if (prices.length < 2) return '';
+  const W = 200, H = 30, pad = 3;
+  const t0 = parseISO(prices[0].d).getTime();
+  const t1 = Math.max(parseISO(prices[prices.length - 1].d).getTime(), parseISO(todayISO()).getTime());
+  const vals = prices.map(p => p.p);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi === lo) { hi += 1; lo -= 1; }
+  const x = d => ((parseISO(d).getTime() - t0) / (t1 - t0 || 1)) * W;
+  const y = v => pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2);
+  let d = `M0 ${y(prices[0].p).toFixed(1)}`;
+  for (let i = 1; i < prices.length; i++) d += ` H${x(prices[i].d).toFixed(1)} V${y(prices[i].p).toFixed(1)}`;
+  d += ` H${W}`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+
+function tileHtml(item) {
+  const info = priceInfo(item);
+  const img = safeUrl(item.image);
+  const priceHtml = info
+    ? `<span class="price">${eur.format(info.current)}</span>${deltaHtml(info.delta)}`
+    : `<span class="price is-none">Noch kein Preis</span>`;
+  const spark = item.prices.length > 1 ? sparkline(item.prices)
+    : `<span class="spark-empty">${item.prices.length ? 'Verlauf ab dem 2. Preis' : ''}</span>`;
+  return `
+  <article class="tile${item.purchased ? ' is-bought' : ''}" data-item="${esc(item.id)}" draggable="true">
+    <button type="button" class="tile-main" data-action="open-item" aria-label="${esc(item.title)} – Details und Preisverlauf öffnen">
+      <span class="media${img ? '' : ' is-empty'}">
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+        <span class="placeholder"><svg><use href="#i-image"/></svg></span>
+      </span>
+      <span class="tile-body">
+        <span class="tile-title">${esc(item.title)}</span>
+        <span class="price-row">${priceHtml}</span>
+        ${spark}
+      </span>
+    </button>
+    ${item.purchased ? '<span class="badge"><svg><use href="#i-check"/></svg>Gekauft</span>' : ''}
+    <div class="tile-tools">
+      <button type="button" class="tool${item.purchased ? ' is-on' : ''}" data-action="toggle-bought" aria-pressed="${item.purchased}" title="${item.purchased ? 'Als offen markieren' : 'Als gekauft markieren'}" aria-label="${item.purchased ? 'Als offen markieren' : 'Als gekauft markieren'}"><svg><use href="#i-check"/></svg></button>
+      <button type="button" class="tool" data-action="edit-item" title="Bearbeiten" aria-label="${esc(item.title)} bearbeiten"><svg><use href="#i-edit"/></svg></button>
     </div>
-    <div class="three-blocks">
-        <div class="block">
-            <h3>MOZA HGP Shifter</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/MOZA-HGP-Shifter-1.png?v=1754465645&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/hgp-shifter'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/hgp-shifter';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
+  </article>`;
+}
+
+function render() {
+  const cats = state.categories;
+  if (!cats.length) {
+    board.innerHTML = `<div class="empty-state"><p>Noch keine Kategorien angelegt.</p><button type="button" class="btn btn-primary" data-action="add-cat"><svg><use href="#i-plus"/></svg>Erste Kategorie anlegen</button></div>`;
+  } else {
+    board.innerHTML = cats.map((cat, ci) => {
+      const visible = cat.items.filter(i => filter === 'all' || (filter === 'bought' ? i.purchased : !i.purchased));
+      const bought = cat.items.filter(i => i.purchased).length;
+      const count = `${cat.items.length} ${cat.items.length === 1 ? 'Produkt' : 'Produkte'}${bought ? `, ${bought} gekauft` : ''}`;
+      const emptyNote = !visible.length && cat.items.length
+        ? `<p class="cat-empty">${filter === 'bought' ? 'Hier ist noch nichts gekauft.' : 'Alles in dieser Kategorie ist gekauft.'}</p>` : '';
+      return `
+      <section class="cat" data-cat="${esc(cat.id)}" aria-labelledby="h-${esc(cat.id)}">
+        <div class="cat-head">
+          <h2 class="cat-title" id="h-${esc(cat.id)}">${esc(cat.name)}</h2>
+          <span class="cat-count">${count}</span>
+          <div class="cat-actions">
+            <button type="button" class="btn" data-action="add-item"><svg><use href="#i-plus"/></svg>Produkt</button>
+            <button type="button" class="icon-btn" data-action="rename-cat" title="Kategorie umbenennen" aria-label="${esc(cat.name)} umbenennen"><svg><use href="#i-edit"/></svg></button>
+            <button type="button" class="icon-btn" data-action="cat-up" title="Nach oben" aria-label="${esc(cat.name)} nach oben verschieben" ${ci === 0 ? 'disabled' : ''}><svg><use href="#i-up"/></svg></button>
+            <button type="button" class="icon-btn" data-action="cat-down" title="Nach unten" aria-label="${esc(cat.name)} nach unten verschieben" ${ci === cats.length - 1 ? 'disabled' : ''}><svg><use href="#i-down"/></svg></button>
+            <button type="button" class="icon-btn danger" data-action="delete-cat" title="Kategorie löschen" aria-label="${esc(cat.name)} löschen"><svg><use href="#i-trash"/></svg></button>
+          </div>
         </div>
-        <div class="block">
-            <h3>MOZA SGP Sequential Shifter</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/MOZA-SGP-Sequential-Shifter-5.webp?v=1751281057&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/sgp-shifter'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/sgp-shifter';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
+        ${emptyNote}
+        <div class="grid" data-drop-cat="${esc(cat.id)}">
+          ${visible.map(tileHtml).join('')}
+          ${filter !== 'bought' ? `<button type="button" class="tile-add" data-action="add-item"><svg><use href="#i-plus"/></svg>Produkt hinzufügen</button>` : ''}
         </div>
-        <div class="block">
-            <h3>MOZA HBP Handbrake</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/MOZA-HBP-Handbrake-1.webp?v=1751281058&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/hbp-handbrake'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/hbp-handbrake';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-    </div>
-    <div class="three-blocks">
-        <div class="block">
-            <h3>MOZA Multi-Function Stalks</h3>
-            <div class="dropdown" onclick="this.classList.toggle('active')">
-                <menu>⁝</menu>
-                <div class="dropdown-content">
-                    <a href="#option1" onclick="toggleGrunImage(event)">Gekauft</a>
-                        <br>
-                        <a href="#option2" onclick="editBlockTitle(event)">Titel bearbeiten</a>
-                        <br>
-                        <a href="#option3" onclick="editBlockImage(event)">Bild bearbeiten</a>
-                        <br>
-                        <a href="#option4" onclick="editBlockLink(event)">Link bearbeiten</a>
-                </div>
-            </div>
-            <div style="position: relative; width: 100%; height: auto; overflow: visible;">
-                <img src="https://eu.mozaracing.com/cdn/shop/files/Multi-function-Stalks-1.png?v=1751281057&width=600" alt="Leer" style="margin: center; width: 100%; height: auto;" onclick="location.href='https://eu.mozaracing.com/de/products/multi-function-stalks'"; onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.03);" onmouseout="this.style.transform='scale(1);">
-                <img src="https://t3.ftcdn.net/jpg/06/19/47/24/360_F_619472450_R8DO9x2ksyFCGxZnuoJqI9myizPjx6sx.jpg" alt="Lens overlay" class="hidden" style="position: absolute; right: 12px; bottom: 12px; width: 34%; max-width: 140px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); z-index: 2; transition: transform .18s;" onclick="location.href='https://eu.mozaracing.com/de/products/multi-function-stalks';" onmouseover="this.style.cursor='pointer'; this.style.transform='scale(1.06);" onmouseout="this.style.transform='scale(1);">
-            </div>
-        </div>
-    </div>
-    </div>
+      </section>`;
+    }).join('');
+  }
+  renderStats();
+}
+
+function renderStats() {
+  const all = state.categories.flatMap(c => c.items);
+  const open = all.filter(i => !i.purchased);
+  const priced = open.map(priceInfo).filter(Boolean);
+  const sum = priced.reduce((s, p) => s + p.current, 0);
+  document.getElementById('stats').innerHTML =
+    `<span><b>${open.length}</b> offen</span>` +
+    `<span><b>${all.length - open.length}</b> gekauft</span>` +
+    (priced.length ? `<span><b>${eur0.format(sum)}</b> noch offen${priced.length < open.length ? ` (${priced.length} von ${open.length} mit Preis)` : ''}</span>` : '');
+}
+
+/* Bilder, die nicht laden, durch Platzhalter ersetzen */
+document.addEventListener('error', e => {
+  if (e.target.tagName === 'IMG') e.target.parentElement?.classList.add('is-broken');
+}, true);
+
+/* ================= Toasts ================= */
+function toast(msg, undo) {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const span = document.createElement('span'); span.textContent = msg; el.append(span);
+  if (undo) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Rückgängig';
+    b.onclick = () => { undo(); el.remove(); };
+    el.append(b);
+  }
+  box.append(el);
+  setTimeout(() => el.remove(), undo ? 6000 : 3200);
+}
+function snapshot() { return JSON.stringify(state); }
+function restore(snap) { state = JSON.parse(snap); persist(); render(); }
+
+/* ================= Dialoge ================= */
+const detailDlg = document.getElementById('detail-dialog');
+const editDlg = document.getElementById('edit-dialog');
+const catDlg = document.getElementById('cat-dialog');
+const confirmDlg = document.getElementById('confirm-dialog');
+
+function openDialog(dlg) { if (!dlg.open) dlg.showModal(); }
+document.querySelectorAll('dialog.modal').forEach(dlg => {
+  // Klick auf den abgedunkelten Hintergrund schließt den Dialog
+  dlg.addEventListener('mousedown', e => { dlg._downOnBackdrop = e.target === dlg; });
+  dlg.addEventListener('click', e => { if (e.target === dlg && dlg._downOnBackdrop) dlg.close(); });
+});
+
+function confirmAction(title, text, okLabel) {
+  return new Promise(resolve => {
+    document.getElementById('cf-title').textContent = title;
+    document.getElementById('cf-text').textContent = text;
+    const ok = document.getElementById('cf-ok');
+    ok.innerHTML = `<svg><use href="#i-trash"/></svg>`; ok.append(okLabel);
+    const done = v => { confirmDlg.close(); resolve(v); };
+    ok.onclick = () => done(true);
+    document.getElementById('cf-cancel').onclick = () => done(false);
+    confirmDlg.onclose = () => resolve(false);
+    openDialog(confirmDlg);
+    document.getElementById('cf-cancel').focus();
+  });
+}
+
+/* ---------- Produktansicht ---------- */
+let detailId = null;
+
+function openDetail(id, viaClick) {
+  const f = findItem(id); if (!f) return;
+  detailId = id;
+  if (viaClick && settings.autoLink) {
+    window.open(compareTargets(f.item)[0].url, '_blank', 'noopener');
+  }
+  document.getElementById('price-input').value = '';
+  document.getElementById('price-date').value = todayISO();
+  openDialog(detailDlg);
+  renderDetail();
+  detailDlg.querySelector('.modal-body').scrollTop = 0;
+  // Auf Touch-Geräten nicht sofort die Tastatur öffnen
+  if (matchMedia('(hover: hover)').matches) document.getElementById('price-input').focus({ preventScroll: true });
+  else detailDlg.querySelector('[data-action="close-dialog"]').focus({ preventScroll: true });
+}
+
+function renderDetail() {
+  const f = findItem(detailId); if (!f) { detailDlg.close(); return; }
+  const { item, cat } = f;
+  const info = priceInfo(item);
+  document.getElementById('d-title').textContent = item.title;
+  document.getElementById('d-sub').textContent = cat.name + (item.purchased ? ', bereits gekauft' : '');
+  const media = document.getElementById('d-media');
+  const img = document.getElementById('d-img');
+  media.classList.remove('is-broken');
+  media.classList.toggle('is-empty', !item.image);
+  if (item.image) img.src = safeUrl(item.image); else img.removeAttribute('src');
+  img.alt = item.title;
+
+  const kpi = (v, l, small) => `<div class="kpi"><div class="v${small ? ' small' : ''}">${v}</div><div class="l">${l}</div></div>`;
+  document.getElementById('d-kpis').innerHTML = info
+    ? kpi(eur.format(info.current) + ' ' + deltaHtml(info.delta), `Aktuell, ${dateShort.format(parseISO(info.date))}`)
+      + kpi(eur.format(info.min), 'Tiefstpreis')
+      + kpi(eur.format(info.max), 'Höchstpreis')
+      + kpi(item.target ? eur.format(item.target) : '–', item.target ? (info.current <= item.target ? 'Wunschpreis erreicht' : `Wunschpreis, noch ${eur.format(info.current - item.target)}`) : 'Kein Wunschpreis', !item.target)
+    : kpi('–', 'Aktueller Preis', true) + kpi('–', 'Tiefstpreis', true) + kpi('–', 'Höchstpreis', true)
+      + kpi(item.target ? eur.format(item.target) : '–', item.target ? 'Wunschpreis' : 'Kein Wunschpreis', !item.target);
+
+  drawChart(document.getElementById('d-chart'), item.prices, item.target);
+
+  // Preisvergleich
+  const targets = compareTargets(item);
+  const cmp = document.getElementById('d-compare');
+  cmp.innerHTML = '';
+  targets.forEach((t, i) => {
+    const a = document.createElement('a');
+    a.className = 'btn ' + (i === 0 ? 'btn-accent' : '');
+    a.href = t.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.innerHTML = `<svg><use href="#${t.linked ? 'i-ext' : 'i-search'}"/></svg>`;
+    a.append(t.linked ? `${t.name} öffnen` : `Bei ${t.name} suchen`);
+    cmp.append(a);
+  });
+  const shop = safeUrl(item.link);
+  if (shop && !isGeizhals(shop) && !isIdealo(shop)) {
+    const a = document.createElement('a');
+    a.className = 'btn btn-quiet'; a.href = shop; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.innerHTML = '<svg><use href="#i-ext"/></svg>'; a.append('Zum Shop');
+    cmp.append(a);
+  }
+  const first = targets[0];
+  document.getElementById('d-compare-note').textContent = first.linked
+    ? `Verknüpft mit der ${first.name}-Produktseite. Dort siehst du alle Angebote und den offiziellen Preisverlauf.`
+    : 'Noch keine Produktseite verknüpft: Es wird nach dem Produktnamen gesucht. Unter „Bearbeiten“ kannst du die gefundene Seite fest hinterlegen.';
+
+  // Preis-Einträge als Tabelle
+  const hist = document.getElementById('d-history');
+  const wasOpen = hist.open;
+  hist.innerHTML = item.prices.length
+    ? `<summary>Alle Preiseinträge (${item.prices.length})</summary>
+       <table><thead><tr><th>Datum</th><th class="num">Preis</th><th class="num"><span class="visually-hidden">Aktion</span></th></tr></thead><tbody>
+       ${item.prices.slice().reverse().map(p => `<tr><td>${dateFmt.format(parseISO(p.d))}</td><td class="num">${eur.format(p.p)}</td>
+         <td class="num"><button type="button" class="icon-btn danger" data-action="delete-price" data-date="${p.d}" aria-label="Eintrag vom ${dateFmt.format(parseISO(p.d))} löschen" title="Eintrag löschen"><svg><use href="#i-trash"/></svg></button></td></tr>`).join('')}
+       </tbody></table>`
+    : '';
+  hist.hidden = !item.prices.length;
+  hist.open = wasOpen;
+
+  const tb = document.getElementById('d-toggle-bought');
+  tb.innerHTML = '<svg><use href="#i-check"/></svg>';
+  tb.append(item.purchased ? 'Als offen markieren' : 'Als gekauft markieren');
+  tb.classList.toggle('btn-primary', !item.purchased);
+}
+
+/* ---------- Preisverlauf-Diagramm (Stufenlinie: ein Preis gilt bis zum nächsten Eintrag) ---------- */
+function niceTicks(lo, hi, count = 4) {
+  const span = hi - lo || Math.abs(hi) || 1;
+  const raw = span / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const start = Math.floor(lo / step) * step, end = Math.ceil(hi / step) * step;
+  const ticks = [];
+  for (let v = start; v <= end + step / 2; v += step) ticks.push(Math.round(v * 100) / 100);
+  return ticks;
+}
+
+function drawChart(box, prices, target) {
+  box.innerHTML = '';
+  if (!prices.length) {
+    box.innerHTML = '<div class="chart-empty">Noch keine Preise eingetragen. Trage unten den aktuellen Preis ein, zum Beispiel von Geizhals oder Idealo. Mit jedem weiteren Eintrag entsteht hier der Preisverlauf.</div>';
+    return;
+  }
+  // Zeichenfläche an die echte Breite anpassen, damit die Schrift auf dem Handy lesbar bleibt
+  const W = Math.round(Math.max(300, Math.min(600, box.clientWidth || 600))), H = W < 450 ? 200 : 230, m = { l: 64, r: 16, t: 14, b: 30 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const t0 = parseISO(prices[0].d).getTime();
+  const tEnd = Math.max(parseISO(prices[prices.length - 1].d).getTime(), parseISO(todayISO()).getTime());
+  const single = tEnd === t0;
+  const vals = prices.map(p => p.p).concat(target ? [target] : []);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.12 || Math.max(hi * 0.1, 5);
+  const ticks = niceTicks(Math.max(0, lo - pad), hi + pad);
+  lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const x = t => single ? m.l + iw / 2 : m.l + ((t - t0) / (tEnd - t0)) * iw;
+  const y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+  const pts = prices.map(p => ({ ...p, t: parseISO(p.d).getTime() })).map(p => ({ ...p, X: x(p.t), Y: y(p.p) }));
+
+  let path = `M${pts[0].X} ${pts[0].Y}`;
+  for (let i = 1; i < pts.length; i++) path += ` H${pts[i].X} V${pts[i].Y}`;
+  if (!single) path += ` H${m.l + iw}`;
+
+  const grid = ticks.map(v => `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line-soft)" stroke-width="1"/>
+    <text x="${m.l - 10}" y="${y(v)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="var(--muted)">${esc(eur0.format(v))}</text>`).join('');
+
+  const xLabels = [];
+  if (single) xLabels.push({ X: m.l + iw / 2, txt: dateShort.format(new Date(t0)), anchor: 'middle' });
+  else {
+    xLabels.push({ X: m.l, txt: dateShort.format(new Date(t0)), anchor: 'start' });
+    xLabels.push({ X: m.l + iw, txt: tEnd === parseISO(todayISO()).getTime() ? 'Heute' : dateShort.format(new Date(tEnd)), anchor: 'end' });
+  }
+  const xl = xLabels.map(l => `<text x="${l.X}" y="${H - 8}" text-anchor="${l.anchor}" font-size="12" fill="var(--muted)">${esc(l.txt)}</text>`).join('');
+
+  const targetLine = target ? `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(target)}" y2="${y(target)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="${m.l + iw}" y="${y(target) - 6}" text-anchor="end" font-size="12" fill="var(--good)">Wunschpreis ${esc(eur.format(target))}</text>` : '';
+
+  const dots = pts.map(p => `<circle cx="${p.X}" cy="${p.Y}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`).join('');
+  const last = pts[pts.length - 1];
+
+  const info = priceInfo({ prices });
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Preisverlauf: ${prices.length} Einträge, aktuell ${esc(eur.format(info.current))}, Tiefstpreis ${esc(eur.format(info.min))}, Höchstpreis ${esc(eur.format(info.max))}">
+      ${grid}
+      <line x1="${m.l}" x2="${m.l + iw}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="var(--line)" stroke-width="1"/>
+      ${xl}
+      ${targetLine}
+      <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <g class="hover" style="display:none">
+        <line class="cross" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/>
+        <circle class="hdot" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+      </g>
+      <rect class="hit" x="${m.l - 8}" y="${m.t}" width="${iw + 16}" height="${ih}" fill="transparent" tabindex="0" aria-label="Preispunkte mit Pfeiltasten durchgehen"/>
+    </svg>
+    <div class="tooltip"></div>`;
+
+  const svg = box.querySelector('svg'), hover = svg.querySelector('.hover');
+  const cross = svg.querySelector('.cross'), hdot = svg.querySelector('.hdot');
+  const tip = box.querySelector('.tooltip'), hit = svg.querySelector('.hit');
+  let cur = pts.length - 1;
+
+  function show(i) {
+    cur = i; const p = pts[i];
+    hover.style.display = '';
+    cross.setAttribute('x1', p.X); cross.setAttribute('x2', p.X);
+    hdot.setAttribute('cx', p.X); hdot.setAttribute('cy', p.Y);
+    const r = svg.getBoundingClientRect(), k = r.width / W;
+    tip.innerHTML = '';
+    const strong = document.createElement('strong'); strong.textContent = eur.format(p.p);
+    const prev = pts[i - 1];
+    const sub = document.createElement('span');
+    sub.textContent = dateFmt.format(new Date(p.t)) + (prev ? `, ${p.p < prev.p ? '−' : p.p > prev.p ? '+' : '±'}${eur.format(Math.abs(p.p - prev.p))}` : '');
+    tip.append(strong, sub);
+    tip.style.display = 'block';
+    const left = Math.min(Math.max(p.X * k, 70), r.width - 70);
+    tip.style.left = left + 'px';
+    tip.style.top = (p.Y * k) + 'px';
+  }
+  function hide() { hover.style.display = 'none'; tip.style.display = 'none'; }
+  function nearest(clientX) {
+    const r = svg.getBoundingClientRect();
+    const vx = (clientX - r.left) * (W / r.width);
+    // Stufenlinie: gültig ist der letzte Eintrag links vom Zeiger
+    let best = 0;
+    for (let i = 0; i < pts.length; i++) if (pts[i].X <= vx + 6) best = i;
+    return best;
+  }
+  hit.addEventListener('pointermove', e => show(nearest(e.clientX)));
+  hit.addEventListener('pointerdown', e => show(nearest(e.clientX)));
+  hit.addEventListener('pointerleave', hide);
+  hit.addEventListener('focus', () => show(cur));
+  hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(Math.max(0, cur - 1)); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(Math.min(pts.length - 1, cur + 1)); }
+  });
+}
+
+document.getElementById('price-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = findItem(detailId); if (!f) return;
+  const input = document.getElementById('price-input');
+  const price = parsePrice(input.value);
+  const date = document.getElementById('price-date').value || todayISO();
+  if (!Number.isFinite(price) || price <= 0) {
+    toast('Bitte einen gültigen Preis eingeben, zum Beispiel 899,90.');
+    input.focus(); return;
+  }
+  const existing = f.item.prices.find(p => p.d === date);
+  if (existing) existing.p = price; else f.item.prices.push({ d: date, p: price });
+  f.item.prices.sort((a, b) => a.d.localeCompare(b.d));
+  persist(); render(); renderDetail();
+  input.value = '';
+  toast(existing ? `Preis vom ${dateFmt.format(parseISO(date))} aktualisiert.` : `Preis ${eur.format(price)} gespeichert.`);
+});
+
+/* ---------- Produkt bearbeiten / anlegen ---------- */
+const editForm = document.getElementById('edit-form');
+let editId = null, editCatId = null, deleteArmed = false;
+
+function fillCategorySelect(sel, selected) {
+  sel.innerHTML = state.categories.map(c => `<option value="${esc(c.id)}"${c.id === selected ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+}
+function updatePreview() {
+  const box = document.getElementById('e-preview');
+  const url = safeUrl(editForm.elements.image.value);
+  const img = box.querySelector('img');
+  box.classList.remove('is-broken');
+  box.classList.toggle('is-empty', !url);
+  if (url) img.src = url; else img.removeAttribute('src');
+}
+function disarmDelete() {
+  deleteArmed = false;
+  const b = document.getElementById('e-delete');
+  b.classList.remove('is-armed');
+  b.innerHTML = '<svg><use href="#i-trash"/></svg>Löschen';
+}
+
+function openEditor(itemId, catId) {
+  const f = itemId ? findItem(itemId) : null;
+  editId = f ? itemId : null;
+  editCatId = f ? f.cat.id : catId;
+  const it = f ? f.item : normItem({ title: '' });
+  document.getElementById('e-title').textContent = f ? 'Produkt bearbeiten' : 'Neues Produkt';
+  const el = editForm.elements;
+  el.title.value = it.title;
+  el.image.value = it.image;
+  el.link.value = it.link;
+  el.geizhals.value = it.geizhals || (isGeizhals(it.link) ? it.link : '');
+  el.idealo.value = it.idealo || (isIdealo(it.link) ? it.link : '');
+  el.target.value = it.target ? String(it.target).replace('.', ',') : '';
+  el.purchased.checked = it.purchased;
+  fillCategorySelect(el.category, editCatId);
+  document.getElementById('e-delete').hidden = !f;
+  disarmDelete();
+  updatePreview();
+  openDialog(editDlg);
+  el.title.focus();
+  if (!f) el.title.select();
+}
+
+editForm.elements.image.addEventListener('input', updatePreview);
+editForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const el = editForm.elements;
+  const title = el.title.value.trim();
+  if (!title) { toast('Bitte einen Namen eingeben.'); el.title.focus(); return; }
+  const target = el.target.value.trim() ? parsePrice(el.target.value) : null;
+  if (el.target.value.trim() && !Number.isFinite(target)) { toast('Der Wunschpreis ist keine gültige Zahl.'); el.target.focus(); return; }
+  const data = {
+    title, image: el.image.value.trim(), link: el.link.value.trim(),
+    geizhals: el.geizhals.value.trim(), idealo: el.idealo.value.trim(),
+    target, purchased: el.purchased.checked,
+  };
+  const destCat = findCat(el.category.value) || state.categories[0];
+  if (editId) {
+    const f = findItem(editId);
+    Object.assign(f.item, normItem({ ...f.item, ...data }));
+    if (f.cat !== destCat) { f.cat.items.splice(f.idx, 1); destCat.items.push(f.item); }
+    toast('Änderungen gespeichert.');
+  } else {
+    destCat.items.push(normItem(data));
+    toast(`„${title}“ hinzugefügt.`);
+  }
+  persist(); render();
+  editDlg.close();
+  if (detailDlg.open) renderDetail();
+});
+
+/* ---------- Kategorie anlegen / umbenennen ---------- */
+const catForm = document.getElementById('cat-form');
+let catEditId = null;
+function openCatDialog(catId) {
+  catEditId = catId || null;
+  const cat = catId ? findCat(catId) : null;
+  document.getElementById('c-title').textContent = cat ? 'Kategorie umbenennen' : 'Neue Kategorie';
+  document.getElementById('c-submit').textContent = cat ? 'Umbenennen' : 'Kategorie anlegen';
+  catForm.elements.name.value = cat ? cat.name : '';
+  document.getElementById('c-pos-field').hidden = !!cat;
+  catForm.elements.position.innerHTML = '<option value="">Am Ende</option>' +
+    state.categories.map(c => `<option value="${esc(c.id)}">Vor „${esc(c.name)}“</option>`).join('');
+  openDialog(catDlg);
+  catForm.elements.name.focus();
+  catForm.elements.name.select();
+}
+catForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = catForm.elements.name.value.trim();
+  if (!name) { toast('Bitte einen Namen eingeben.'); catForm.elements.name.focus(); return; }
+  const clash = state.categories.find(c => c.name.toLowerCase() === name.toLowerCase() && c.id !== catEditId);
+  if (clash) { toast(`Eine Kategorie „${clash.name}“ gibt es schon.`); return; }
+  if (catEditId) {
+    findCat(catEditId).name = name;
+    toast(`Kategorie in „${name}“ umbenannt.`);
+  } else {
+    const cat = { id: uid(), name, items: [] };
+    const before = state.categories.findIndex(c => c.id === catForm.elements.position.value);
+    if (before > -1) state.categories.splice(before, 0, cat); else state.categories.push(cat);
+    toast(`Kategorie „${name}“ angelegt.`);
+    setTimeout(() => document.querySelector(`[data-cat="${cat.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+  persist(); render();
+  catDlg.close();
+});
+
+/* ================= Aktionen (Event-Delegation) ================= */
+const menu = document.getElementById('main-menu');
+const actions = {
+  'open-item': (el, ctx) => openDetail(ctx.itemId, true),
+  'edit-item': (el, ctx) => openEditor(ctx.itemId),
+  'add-item': (el, ctx) => openEditor(null, ctx.catId),
+  'toggle-bought': (el, ctx) => {
+    const f = findItem(ctx.itemId); f.item.purchased = !f.item.purchased;
+    persist(); render();
+    toast(f.item.purchased ? `„${f.item.title}“ als gekauft markiert.` : `„${f.item.title}“ wieder offen.`);
+  },
+  'detail-toggle-bought': () => { actions['toggle-bought'](null, { itemId: detailId }); renderDetail(); },
+  'detail-edit': () => openEditor(detailId),
+  'delete-item': async () => {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      const b = document.getElementById('e-delete');
+      b.classList.add('is-armed'); b.innerHTML = '<svg><use href="#i-trash"/></svg>Wirklich löschen?';
+      return;
+    }
+    const f = findItem(editId); if (!f) return;
+    const snap = snapshot();
+    f.cat.items.splice(f.idx, 1);
+    persist(); render();
+    editDlg.close(); if (detailDlg.open && detailId === editId) detailDlg.close();
+    toast(`„${f.item.title}“ gelöscht.`, () => restore(snap));
+  },
+  'delete-price': el => {
+    const f = findItem(detailId); if (!f) return;
+    const snap = snapshot();
+    f.item.prices = f.item.prices.filter(p => p.d !== el.dataset.date);
+    persist(); render(); renderDetail();
+    toast('Preiseintrag gelöscht.', () => { restore(snap); renderDetail(); });
+  },
+  'search-site': el => {
+    const q = editForm.elements.title.value.trim();
+    if (!q) { toast('Bitte zuerst einen Namen eingeben.'); return; }
+    window.open(searchUrl(el.dataset.site, q), '_blank', 'noopener');
+  },
+  'add-cat': () => openCatDialog(),
+  'rename-cat': (el, ctx) => openCatDialog(ctx.catId),
+  'cat-up': (el, ctx) => moveCat(ctx.catId, -1),
+  'cat-down': (el, ctx) => moveCat(ctx.catId, 1),
+  'delete-cat': async (el, ctx) => {
+    const cat = findCat(ctx.catId);
+    const n = cat.items.length;
+    const ok = await confirmAction(`„${cat.name}“ löschen?`,
+      n ? `Die Kategorie und ${n === 1 ? 'ihr Produkt' : `ihre ${n} Produkte`} werden entfernt. Direkt danach kannst du das noch rückgängig machen.` : 'Die leere Kategorie wird entfernt.',
+      'Kategorie löschen');
+    if (!ok) return;
+    const snap = snapshot();
+    state.categories = state.categories.filter(c => c.id !== cat.id);
+    persist(); render();
+    toast(`Kategorie „${cat.name}“ gelöscht.`, () => restore(snap));
+  },
+  'filter': el => {
+    filter = el.dataset.filter;
+    document.querySelectorAll('[data-action="filter"]').forEach(b => b.setAttribute('aria-pressed', b === el));
+    render();
+  },
+  'toggle-menu': el => {
+    const open = !menu.classList.contains('is-open');
+    menu.classList.toggle('is-open', open);
+    el.setAttribute('aria-expanded', open);
+  },
+  'export': () => {
+    const blob = new Blob([JSON.stringify({ app: 'wunschliste', version: 2, exported: new Date().toISOString(), ...state }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `wunschliste-${todayISO()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    closeMenu();
+    toast('Sicherung heruntergeladen.');
+  },
+  'import': () => { closeMenu(); document.getElementById('import-file').click(); },
+  'close-dialog': el => el.closest('dialog').close(),
+};
+
+function moveCat(id, dir) {
+  const i = state.categories.findIndex(c => c.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= state.categories.length) return;
+  [state.categories[i], state.categories[j]] = [state.categories[j], state.categories[i]];
+  persist(); render();
+  const btn = document.querySelector(`[data-cat="${id}"] [data-action="${dir < 0 ? 'cat-up' : 'cat-down'}"]`);
+  (btn && !btn.disabled ? btn : document.querySelector(`[data-cat="${id}"] [data-action="rename-cat"]`))?.focus();
+}
+function closeMenu() { menu.classList.remove('is-open'); menu.querySelector('[data-action="toggle-menu"]').setAttribute('aria-expanded', 'false'); }
+
+document.addEventListener('click', e => {
+  if (!menu.contains(e.target)) closeMenu();
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const ctx = {
+    itemId: el.closest('[data-item]')?.dataset.item,
+    catId: el.closest('[data-cat]')?.dataset.cat,
+  };
+  actions[el.dataset.action]?.(el, ctx, e);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+const autoLink = document.getElementById('opt-autolink');
+autoLink.checked = !!settings.autoLink;
+autoLink.addEventListener('change', () => {
+  settings.autoLink = autoLink.checked;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  toast(autoLink.checked ? 'Preisvergleich startet jetzt automatisch beim Öffnen.' : 'Preisvergleich startet nur noch per Klick.');
+});
+
+document.getElementById('import-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.categories)) throw new Error('format');
+    const snap = snapshot();
+    state = normalize(data);
+    persist(); render();
+    toast('Sicherung wiederhergestellt.', () => restore(snap));
+  } catch {
+    toast('Die Datei ist keine gültige Sicherung dieser Liste.');
+  }
+});
+
+/* ================= Drag & Drop zum Umsortieren ================= */
+let dragId = null;
+board.addEventListener('dragstart', e => {
+  const tile = e.target.closest?.('.tile'); if (!tile) return;
+  dragId = tile.dataset.item;
+  tile.classList.add('is-dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dragId);
+});
+board.addEventListener('dragend', () => {
+  dragId = null;
+  board.querySelectorAll('.is-dragging, .is-drop-target').forEach(n => n.classList.remove('is-dragging', 'is-drop-target'));
+});
+board.addEventListener('dragover', e => {
+  if (!dragId) return;
+  const grid = e.target.closest('[data-drop-cat]'); if (!grid) return;
+  e.preventDefault();
+  board.querySelectorAll('.is-drop-target').forEach(n => n.classList.remove('is-drop-target'));
+  const tile = e.target.closest('.tile');
+  if (tile && tile.dataset.item !== dragId) tile.classList.add('is-drop-target');
+});
+board.addEventListener('drop', e => {
+  if (!dragId) return;
+  const grid = e.target.closest('[data-drop-cat]'); if (!grid) return;
+  e.preventDefault();
+  const src = findItem(dragId);
+  const destCat = findCat(grid.dataset.dropCat);
+  const targetTile = e.target.closest('.tile');
+  if (!src || !destCat || (targetTile && targetTile.dataset.item === dragId)) return;
+  src.cat.items.splice(src.idx, 1);
+  let at = destCat.items.length;
+  if (targetTile) at = destCat.items.findIndex(i => i.id === targetTile.dataset.item);
+  destCat.items.splice(at < 0 ? destCat.items.length : at, 0, src.item);
+  persist(); render();
+});
+
+render();
+})();
+</script>
 </body>
 </html>
