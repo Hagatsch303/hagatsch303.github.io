@@ -641,7 +641,8 @@ const DEFAULTS = [
       {
         "title": "R9 V3 Lenkradbasis",
         "image": "https://eu.mozaracing.com/cdn/shop/files/R9_V3-1.webp?v=1754989716&width=600",
-        "link": "https://eu.mozaracing.com/de/products/r9-wheelbase"
+        "link": "https://eu.mozaracing.com/de/products/r9-wheelbase",
+        "geizhals": "https://geizhals.de/moza-r9-v3-direct-drive-base-pc-a3471257.html"
       },
       {
         "title": "MOZA CS V2P Lenkrad",
@@ -761,6 +762,26 @@ function persist(s = state) {
 }
 
 let state = loadState();
+
+/* Einmalig nachgetragene Geizhals-Links (vom Nutzer genannt). Wird pro Produkt nur einmal angewendet,
+   damit ein später entfernter Link nicht wiederkommt. */
+const KNOWN_LINKS = [
+  { title: 'R9 V3 Lenkradbasis', geizhals: 'https://geizhals.de/moza-r9-v3-direct-drive-base-pc-a3471257.html' },
+];
+(() => {
+  let cfg; try { cfg = JSON.parse(localStorage.getItem('wunschliste:settings')) || {}; } catch { cfg = {}; }
+  const done = new Set(cfg.linksApplied || []);
+  let changed = false;
+  state.categories.forEach(c => c.items.forEach(i => {
+    const k = KNOWN_LINKS.find(x => x.title === i.title);
+    if (!k || done.has(k.title)) return;
+    done.add(k.title);
+    if (!i.geizhals) { i.geizhals = k.geizhals; i.offer = null; i.histFetched = ''; changed = true; }
+  }));
+  if (changed) persist();
+  cfg.linksApplied = [...done];
+  localStorage.setItem('wunschliste:settings', JSON.stringify(cfg));
+})();
 let settings = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } })();
 let filter = 'all';
 
@@ -1139,14 +1160,15 @@ const hostLabel = u => { try { return new URL(u).hostname.replace(/^www\./, '');
 function parseShopPage(doc, base) {
   let price = NaN, name = '', images = [];
   const prods = ldNodes(doc).filter(n => (isType(n, 'Product') || isType(n, 'ProductGroup')) && (n.offers || n.hasVariant));
+  // 1. Meta-Angabe des Shops: Preis der angezeigten Standard-Variante (z. B. bei Shopify-Shops)
+  const amount = metaContent(doc, 'product:price:amount') || metaContent(doc, 'og:price:amount');
+  const metaCur = metaContent(doc, 'product:price:currency') || metaContent(doc, 'og:price:currency');
+  if (amount && (!metaCur || metaCur.toUpperCase() === 'EUR')) price = parsePrice(amount);
+  // 2. Produktdaten: erstes Angebot = Standard-Variante. Bewusst NICHT das billigste,
+  //    denn Shops listen dort auch günstige Zubehör-, Adapter- oder Bundle-Varianten.
   if (prods.length && new Set(prods.map(n => clean(n.name))).size === 1) {
-    price = Math.min(...prods.map(n => ldOffers(n).low).filter(Number.isFinite));
     name = clean(prods[0].name); images = ldImages(prods[0], base);
-  }
-  if (!Number.isFinite(price)) {
-    const amount = metaContent(doc, 'product:price:amount') || metaContent(doc, 'og:price:amount');
-    const cur = metaContent(doc, 'product:price:currency') || metaContent(doc, 'og:price:currency');
-    if (amount && (!cur || cur.toUpperCase() === 'EUR')) price = parsePrice(amount);
+    if (!Number.isFinite(price)) price = ldDefaultPrice(prods[0]);
   }
   if (!Number.isFinite(price)) {
     const vals = uniq([...doc.querySelectorAll('[itemprop="price"]')].map(el => String(parsePrice(el.getAttribute('content') || el.textContent))));
@@ -1162,6 +1184,15 @@ function parseShopPage(doc, base) {
   if (!(price > 0)) price = NaN;
   return { source: 'shop', name, url: base, images, price, count: null,
     offer: Number.isFinite(price) ? { url: base, price, shop: hostLabel(base) } : null };
+}
+function ldDefaultPrice(p) {
+  const eurOk = o => !o.priceCurrency || String(o.priceCurrency).toUpperCase() === 'EUR';
+  const first = [].concat(p.offers || [])[0] || [].concat([].concat(p.hasVariant || [])[0]?.offers || [])[0];
+  if (!first || !eurOk(first)) return NaN;
+  if (first.price != null) return parsePrice(String(first.price));
+  // Preisspanne (AggregateOffer) nur verwenden, wenn sie eng ist, sonst ist unklar, welche Variante gemeint ist
+  const lo = parsePrice(String(first.lowPrice ?? '')), hi = parsePrice(String(first.highPrice ?? first.lowPrice ?? ''));
+  return lo > 0 && hi / lo < 1.3 ? lo : NaN;
 }
 async function webShop(url) {
   return fetchDoc(url, (doc, u) => { const r = parseShopPage(doc, u); return Number.isFinite(r.price) ? r : null; });
