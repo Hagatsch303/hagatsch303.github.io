@@ -778,6 +778,15 @@ const KNOWN_LINKS = [
     done.add(k.title);
     if (!i.geizhals) { i.geizhals = k.geizhals; i.offer = null; i.histFetched = ''; changed = true; }
   }));
+  // Einmalig: Web-Daten aus der fehlerhaften Version neu holen (Verlauf und Angebot zurücksetzen)
+  if (!cfg.repair20261207) {
+    state.categories.forEach(c => c.items.forEach(i => {
+      if (!i.offer && !i.histFetched) return;
+      i.prices = i.prices.filter(p => !String(p.s || '').startsWith('hist-'));
+      i.offer = null; i.histFetched = ''; changed = true;
+    }));
+    cfg.repair20261207 = true;
+  }
   if (changed) persist();
   cfg.linksApplied = [...done];
   localStorage.setItem('wunschliste:settings', JSON.stringify(cfg));
@@ -958,6 +967,36 @@ function rowPrice(row) {
   return all.length ? Math.max(...all) : NaN;
 }
 
+/* Angebotszeile zu einem Shop-Link: nächster Vorfahre, der wie ein Listeneintrag aussieht
+   (li/tr/article, id "offer__…", Klasse "offer"/"offer--…"/"…list-item"). */
+const ROW_CLASS = /(^|\s)(offer(--[\w-]+)?|offer-?row|offerlist-item|offer-list-item|listitem|list-item|productOffers-listItem)(\s|$)/i;
+function offerRow(a, offerSel) {
+  let node = a;
+  for (let d = 0; d < 10 && node.parentElement; d++) {
+    node = node.parentElement;
+    if (/^(LI|TR|ARTICLE)$/.test(node.tagName) || /^offer__?\d/i.test(node.id || '') || ROW_CLASS.test(node.getAttribute('class') || '')) return node;
+    if (node.querySelectorAll(offerSel).length > 8) break; // schon die ganze Liste
+  }
+  // Ersatz: größter Vorfahre mit nur einem Angebot (Links mit gleichem Ziel-Shop zusammengefasst)
+  let row = a;
+  for (let d = 0; d < 8 && row.parentElement; d++) {
+    const up = row.parentElement;
+    if (up.querySelectorAll(offerSel).length > 3) break;
+    row = up;
+  }
+  return row;
+}
+/* "ab € 469,00" bzw. "ab 469,00 €" aus Titel oder Beschreibung (Geizhals und Idealo schreiben den Bestpreis dort hinein) */
+function headlinePrice(doc) {
+  const texts = [doc.title, metaContent(doc, 'og:title'), metaContent(doc, 'description'), metaContent(doc, 'og:description'), metaContent(doc, 'twitter:description')];
+  for (const t of texts) {
+    const m = String(t || '').replace(/\u00a0/g, ' ').match(/\bab\s*€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)|\bab\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*€/i);
+    const v = m ? parsePrice(m[1] || m[2]) : NaN;
+    if (v > 0) return v;
+  }
+  return NaN;
+}
+
 /* Strukturierte Daten (schema.org/JSON-LD) */
 function ldNodes(doc) {
   const out = [];
@@ -1051,15 +1090,11 @@ function parseProductPage(doc, base, site) {
   // Angebotszeilen: Weiterleitungs-Links zu den Shops
   const offerSel = site === 'geizhals' ? 'a[href*="redir"], a[href*="/go/"], a[href*="go_offer"]' : 'a[href*="relocator"], a[href*="relocate"]';
   const offers = [];
+  const seenRows = new Set();
   doc.querySelectorAll(offerSel).forEach(a => {
-    // Zeile = größter Vorfahre, der nur Links zu genau diesem Angebot enthält
-    const href = a.getAttribute('href');
-    let row = a;
-    for (let d = 0; d < 8 && row.parentElement; d++) {
-      const up = row.parentElement;
-      if ([...up.querySelectorAll(offerSel)].some(x => x.getAttribute('href') !== href)) break;
-      row = up;
-    }
+    const row = offerRow(a, offerSel);
+    if (seenRows.has(row)) return; // mehrere Shop-Links in derselben Zeile
+    seenRows.add(row);
     const price = rowPrice(row);
     if (!Number.isFinite(price) || price <= 0) return;
     const shopEl = row.querySelector('[class*="merchant"] img[alt], [class*="Merchant"] img[alt], [class*="shop"] img[alt], [class*="Shop"] img[alt], [data-merchant-name], [class*="merchant__name"], [class*="shop-name"], [class*="shopName"]');
@@ -1067,15 +1102,22 @@ function parseProductPage(doc, base, site) {
     offers.push({ url: absUrl(a.getAttribute('href'), base), price, shop });
   });
   offers.sort((a, b) => a.price - b.price);
-  // Bestpreis aus den strukturierten Daten ist verlässlicher als einzelne Zeilen:
-  // Zeilen deutlich darunter sind Fehlgriffe (Versand, Zubehör, Raten) und werden verworfen.
-  const valid = Number.isFinite(offersLd.low) ? offers.filter(o => o.price >= offersLd.low * 0.97) : offers;
+  // Ausreißer nach unten (Versand, Zuschläge, Zubehör) verwerfen: weit unter dem typischen Angebotspreis
+  if (offers.length >= 3) {
+    const med = offers[Math.floor(offers.length / 2)].price;
+    for (let i = offers.length - 1; i >= 0; i--) if (offers[i].price < med * 0.5) offers.splice(i, 1);
+  }
+  // Verlässliche Referenz: Bestpreis aus den Produktdaten, sonst "ab € …" aus Seitentitel/Beschreibung
+  const head = headlinePrice(doc);
+  const ref = Number.isFinite(offersLd.low) ? offersLd.low : head;
+  const valid = Number.isFinite(ref) ? offers.filter(o => o.price >= ref * 0.97) : offers;
   let offer = valid[0] || null;
-  let price = offersLd.low;
+  let price = ref;
   if (!Number.isFinite(price) && offer) price = offer.price;
+  const confident = Number.isFinite(ref);
   if (offer && Number.isFinite(price) && price < offer.price - 0.01) offer = null; // Zeile passt nicht zum Bestpreis
   if (!offer && offersLd.url && Number.isFinite(offersLd.low)) offer = { url: absUrl(offersLd.url, base), price: offersLd.low, shop: offersLd.seller };
-  return { source: site, name, url: base, images, price, offer, count: offersLd.count || offers.length || null };
+  return { source: site, name, url: base, images, price, offer, confident, count: offersLd.count || offers.length || null };
 }
 
 async function webSearch(site, query) {
@@ -1144,6 +1186,13 @@ function mergeHistory(item, series, site) {
   series.forEach(x => { if (!own.has(x.d) && x.d !== todayISO()) kept.push({ d: x.d, p: x.p, s: tag }); });
   item.prices = kept.sort((a, b) => a.d.localeCompare(b.d));
   item.histFetched = new Date().toISOString();
+}
+
+/* Nach einem verlässlichen Preis: offensichtlich falsche Einträge (unter 25 % oder über 400 %) entfernen */
+function removeOutliers(item, ref) {
+  const before = item.prices.length;
+  item.prices = item.prices.filter(p => p.p >= ref * 0.25 && p.p <= ref * 4);
+  return before - item.prices.length;
 }
 
 /* Plausibilität: Ein neuer Preis darf nicht völlig aus dem bisherigen Rahmen fallen */
@@ -1242,7 +1291,7 @@ function refreshItem(id) {
         const r = src.site === 'shop' ? await webShop(src.url) : await webProduct(src.site, src.url);
         if (!Number.isFinite(r.price)) { errors.push(`${siteName(src.site)}: kein Preis gefunden`); continue; }
         let cur = findItem(id); if (!cur) return null;
-        if (implausible(cur.item, r.price)) { errors.push(`${siteName(src.site)}: ${eur.format(r.price)} ist unplausibel und wurde verworfen`); continue; }
+        if (!r.confident && implausible(cur.item, r.price)) { errors.push(`${siteName(src.site)}: ${eur.format(r.price)} ist unplausibel und wurde verworfen`); continue; }
         // Verlauf von Geizhals/Idealo höchstens einmal am Tag übernehmen
         if (src.site !== 'shop' && (!cur.item.histFetched || Date.now() - Date.parse(cur.item.histFetched) > 20 * 3600 * 1000)) {
           const series = await webHistory(src.site, src.url, r.price);
@@ -1251,6 +1300,7 @@ function refreshItem(id) {
           else cur.item.histFetched = new Date().toISOString();
         }
         applyWebResult(cur.item, r);
+        if (r.confident) removeOutliers(cur.item, r.price);
         persist();
         return cur.item;
       } catch (e) { errors.push(`${siteName(src.site)}: ${e.message}`); }
