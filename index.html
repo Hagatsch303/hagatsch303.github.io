@@ -143,7 +143,7 @@ main { padding: 12px 0 80px; }
 .media.is-broken .placeholder, .media.is-empty .placeholder { display: block; }
 .tile-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
 .tile-title { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
-.price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; }
+.price-row { display: flex; align-items: baseline; gap: 4px 8px; margin-top: auto; flex-wrap: wrap; }
 .price { font-size: 19px; letter-spacing: .01em; }
 .price.is-none { font-size: 13px; color: var(--muted); }
 .delta { font-size: 12px; white-space: nowrap; }
@@ -238,7 +238,7 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
 .detail-media.is-broken img, .detail-media.is-empty img { display: none; }
 .detail-media.is-broken .placeholder, .detail-media.is-empty .placeholder { display: block; }
 .detail-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
 .kpi { background: var(--surface); padding: 10px 12px; }
 .kpi .v { font-size: 20px; line-height: 1.2; }
 .kpi .v.small { font-size: 15px; color: var(--muted); }
@@ -309,6 +309,16 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
 .btn.is-busy svg { animation: spin 1s linear infinite; }
 .settings-note { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
 .settings-note code { background: var(--surface-2); padding: 1px 4px; border-radius: 3px; font-size: 12px; }
+
+/* Preis-Bewertung */
+.verdict { font-size: 12px; white-space: nowrap; padding: 1px 6px; border-radius: 3px; }
+.v-great, .v-good { --v: var(--good); --vbg: var(--good-bg); }
+.v-ok { --v: var(--muted); --vbg: var(--surface-2); }
+.v-high { --v: var(--bad); --vbg: #FBEAE8; }
+.verdict { color: var(--v); background: var(--vbg); }
+.verdict-box { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); border-left: 4px solid var(--v, var(--line)); background: var(--vbg, var(--surface-2)); font-size: 14px; }
+.verdict-box strong { font-weight: 400; font-size: 17px; color: var(--v, var(--ink)); }
+.verdict-box span { color: var(--ink); }
 
 /* Toasts */
 .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
@@ -386,6 +396,7 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
     <div class="menu" id="main-menu">
       <button type="button" class="icon-btn" data-action="toggle-menu" aria-haspopup="true" aria-expanded="false" aria-label="Weitere Optionen"><svg><use href="#i-more"/></svg></button>
       <div class="menu-pop" role="menu">
+        <label><input type="checkbox" id="opt-autorefresh"> Preise beim Öffnen der Seite automatisch aktualisieren</label>
         <label><input type="checkbox" id="opt-autolink"> Preisvergleich beim Öffnen einer Kachel automatisch in neuem Tab starten</label>
         <hr>
         <button type="button" role="menuitem" data-action="export"><svg><use href="#i-download"/></svg>Sicherung herunterladen</button>
@@ -420,6 +431,7 @@ fieldset.group legend { padding: 0 8px 0 0; font-size: 14px; }
           <span class="placeholder"><svg><use href="#i-image"/></svg></span>
         </div>
         <div class="detail-side">
+          <div class="verdict-box" id="d-verdict" hidden></div>
           <div class="kpis" id="d-kpis"></div>
           <section class="offer" aria-labelledby="of-h">
             <div class="offer-head">
@@ -696,6 +708,7 @@ function normItem(i) {
     idealo: i.idealo || '',
     purchased: !!i.purchased,
     target: Number.isFinite(+i.target) && +i.target > 0 ? +i.target : null,
+    histFetched: typeof i.histFetched === 'string' ? i.histFetched : '',
     offer: i.offer && typeof i.offer === 'object' && i.offer.checked ? {
       source: ['idealo', 'shop'].includes(i.offer.source) ? i.offer.source : 'geizhals',
       shop: String(i.offer.shop || ''), url: String(i.offer.url || ''),
@@ -705,7 +718,7 @@ function normItem(i) {
     } : null,
     prices: (Array.isArray(i.prices) ? i.prices : [])
       .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.d) && Number.isFinite(+p.p))
-      .map(p => ({ d: p.d, p: +p.p }))
+      .map(p => (typeof p.s === 'string' && p.s ? { d: p.d, p: +p.p, s: p.s } : { d: p.d, p: +p.p }))
       .sort((a, b) => a.d.localeCompare(b.d)),
   };
 }
@@ -792,6 +805,35 @@ function priceInfo(item) {
     delta: prev && prev.p > 0 ? (last.p - prev.p) / prev.p : null,
   };
 }
+/* Zeitgewichteter Durchschnitt (ein Preis gilt bis zum nächsten Eintrag) über die letzten 90 Tage */
+const DAY = 864e5;
+function priceStats(prices, days = 90) {
+  if (prices.length < 2) return null;
+  const end = parseISO(todayISO()).getTime() + DAY;
+  const start = Math.max(parseISO(prices[0].d).getTime(), end - days * DAY);
+  if (end - start < 7 * DAY) return null; // unter einer Woche Daten: keine Bewertung
+  let sum = 0, min = Infinity, max = -Infinity;
+  prices.forEach((p, i) => {
+    const a = Math.max(parseISO(p.d).getTime(), start);
+    const b = Math.min(i + 1 < prices.length ? parseISO(prices[i + 1].d).getTime() : end, end);
+    if (b <= a) return;
+    sum += p.p * (b - a); min = Math.min(min, p.p); max = Math.max(max, p.p);
+  });
+  if (!sum) return null;
+  return { avg: sum / (end - start), min, max, days: Math.round((end - start) / DAY) };
+}
+const pctFmt = v => `${Math.abs(v * 100).toLocaleString('de-DE', { maximumFractionDigits: Math.abs(v) < 0.1 ? 1 : 0 })} %`;
+function verdict(item) {
+  const info = priceInfo(item), st = priceStats(item.prices);
+  if (!info || !st) return null;
+  const diff = (info.current - st.avg) / st.avg;
+  const span = `${st.days} Tage`;
+  if (info.current <= st.min * 1.005 && diff <= -0.02) return { level: 'great', icon: '▼', label: 'Sehr guter Preis', text: `Tiefster Preis der letzten ${span}, ${pctFmt(diff)} unter dem Durchschnitt von ${eur.format(st.avg)}.`, st };
+  if (diff <= -0.03) return { level: 'good', icon: '▼', label: 'Guter Preis', text: `${pctFmt(diff)} unter dem Durchschnitt der letzten ${span} (${eur.format(st.avg)}).`, st };
+  if (diff < 0.03) return { level: 'ok', icon: '●', label: 'Durchschnittlicher Preis', text: `Nahe am Durchschnitt der letzten ${span} (${eur.format(st.avg)}).`, st };
+  return { level: 'high', icon: '▲', label: 'Eher teuer', text: `${pctFmt(diff)} über dem Durchschnitt der letzten ${span} (${eur.format(st.avg)}). Warten kann sich lohnen, Tiefstpreis war ${eur.format(st.min)}.`, st };
+}
+
 function deltaHtml(delta) {
   if (delta === null) return '';
   const pct = Math.abs(delta * 100);
@@ -836,7 +878,7 @@ async function fetchDoc(url, accept) {
       if (!res.ok) { tried.push(`${p.name}: Fehler ${res.status}`); continue; }
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const data = accept(doc, url);
+      const data = accept(doc, url, html);
       if (!data) { tried.push(`${p.name}: ${looksBlocked(html) ? 'von der Seite blockiert' : 'keine Daten gefunden'}`); continue; }
       if (!p.own && settings.lastProxy !== p.name) { settings.lastProxy = p.name; saveSettings(); }
       return data;
@@ -869,6 +911,30 @@ function findPrice(text) {
   const t = String(text || '').replace(/ /g, ' ');
   const m = t.match(/€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/) || t.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\s*€/);
   return m ? parsePrice(m[1]) : NaN;
+}
+
+/* Alle Euro-Beträge eines Textes */
+function allPrices(text) {
+  const t = String(text || '').replace(/\u00a0/g, ' ');
+  const out = [];
+  for (const m of t.matchAll(/€\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)|(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{2})\s*€/g)) {
+    const v = parsePrice(m[1] || m[2]);
+    if (v > 0) out.push(v);
+  }
+  return out;
+}
+/* Artikelpreis in einer Angebotszeile oder einem Treffer. Versand, Monatsraten, Grundpreise,
+   UVP und Streichpreise werden übersprungen; notfalls gilt der größte Betrag (Versand/Raten sind kleiner). */
+const NOT_ITEM_PRICE = /ship|versand|deliver|liefer|monat|month|rate|finanz|grund|base|unit|uvp|rrp|old|strike|was|statt|coupon|gutschein|voucher|cashback/i;
+function rowPrice(row) {
+  const els = [...row.querySelectorAll('[itemprop="price"], [class*="price" i]')]
+    .filter(el => !NOT_ITEM_PRICE.test((el.getAttribute('class') || '') + ' ' + (el.parentElement?.getAttribute('class') || '') + ' ' + (el.getAttribute('itemprop') === 'price' ? '' : el.textContent.slice(0, 40))));
+  for (const el of els) {
+    const v = el.getAttribute('content') ? parsePrice(el.getAttribute('content')) : findPrice(el.textContent);
+    if (v > 0) return v;
+  }
+  const all = allPrices(row.textContent);
+  return all.length ? Math.max(...all) : NaN;
 }
 
 /* Strukturierte Daten (schema.org/JSON-LD) */
@@ -937,7 +1003,7 @@ function parseListing(doc, base, site) {
     const img = [...block.querySelectorAll('img')].map(i => imgSrc(i, base)).find(Boolean);
     e.image = img || '';
     if (!e.name) e.name = clean(block.querySelector('img')?.getAttribute('alt') || '');
-    e.price = findPrice(block.textContent);
+    e.price = rowPrice(block);
     if (e.name) results.push(e);
   }
   // Seiten liefern manchmal zusätzlich JSON-LD-Listen: fehlende Werte ergänzen
@@ -973,17 +1039,19 @@ function parseProductPage(doc, base, site) {
       if ([...up.querySelectorAll(offerSel)].some(x => x.getAttribute('href') !== href)) break;
       row = up;
     }
-    const price = findPrice(row.textContent);
+    const price = rowPrice(row);
     if (!Number.isFinite(price) || price <= 0) return;
     const shopEl = row.querySelector('[class*="merchant"] img[alt], [class*="Merchant"] img[alt], [class*="shop"] img[alt], [class*="Shop"] img[alt], [data-merchant-name], [class*="merchant__name"], [class*="shop-name"], [class*="shopName"]');
     const shop = clean(shopEl?.getAttribute('alt') || shopEl?.getAttribute('data-merchant-name') || shopEl?.textContent || a.getAttribute('title') || '').slice(0, 60);
     offers.push({ url: absUrl(a.getAttribute('href'), base), price, shop });
   });
   offers.sort((a, b) => a.price - b.price);
-  let offer = offers[0] || null;
+  // Bestpreis aus den strukturierten Daten ist verlässlicher als einzelne Zeilen:
+  // Zeilen deutlich darunter sind Fehlgriffe (Versand, Zubehör, Raten) und werden verworfen.
+  const valid = Number.isFinite(offersLd.low) ? offers.filter(o => o.price >= offersLd.low * 0.97) : offers;
+  let offer = valid[0] || null;
   let price = offersLd.low;
   if (!Number.isFinite(price) && offer) price = offer.price;
-  if (!Number.isFinite(price)) price = findPrice(doc.querySelector('[class*="price"]')?.textContent);
   if (offer && Number.isFinite(price) && price < offer.price - 0.01) offer = null; // Zeile passt nicht zum Bestpreis
   if (!offer && offersLd.url && Number.isFinite(offersLd.low)) offer = { url: absUrl(offersLd.url, base), price: offersLd.low, shop: offersLd.seller };
   return { source: site, name, url: base, images, price, offer, count: offersLd.count || offers.length || null };
@@ -1003,6 +1071,66 @@ async function webProduct(site, url) {
     const r = parseProductPage(doc, u, site);
     return Number.isFinite(r.price) || r.images.length ? r : null;
   });
+}
+
+/* ---------- Preisverlauf von Geizhals/Idealo übernehmen ----------
+   Die Verlaufsdaten liegen als Zahlenreihen (Datum + Preis) im Seitencode bzw. in der Antwort der
+   Verlaufs-Schnittstelle. Erkannt werden [Zeitstempel, Preis]-Paare und {x|date: …, y|price: …}-Objekte.
+   Nur Werte in plausibler Nähe zum aktuellen Preis werden übernommen. */
+function toISODate(v) {
+  let t;
+  if (/^\d{13}$/.test(v)) t = +v;
+  else if (/^\d{10}$/.test(v)) t = +v * 1000;
+  else if (/^\d{4}-\d{2}-\d{2}/.test(v)) t = Date.parse(v.length === 10 ? v + 'T12:00:00' : v);
+  else return '';
+  if (!(t > Date.UTC(2005, 0, 1)) || t > Date.now() + 864e5) return '';
+  const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+function extractSeries(text, current) {
+  const pts = [];
+  const add = (dv, pv) => { const d = toISODate(String(dv)); const p = +pv; if (d && p > 0) pts.push({ d, p }); };
+  for (const m of text.matchAll(/\[\s*"?(\d{10,13}|\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+Z?)?)"?\s*,\s*"?(\d+(?:\.\d{1,2})?)"?\s*[\],]/g)) add(m[1], m[2]);
+  for (const m of text.matchAll(/\{[^{}]{0,200}?"(?:x|date|d|day|time|timestamp|t)"\s*:\s*"?([\d\-T:.Z ]{8,30})"?[^{}]{0,200}?"(?:y|price|p|value|min|minPrice|low)"\s*:\s*"?(\d+(?:\.\d{1,2})?)"?/g)) add(m[1], m[2]);
+  const ok = pts.filter(x => !Number.isFinite(current) || (x.p >= current * 0.4 && x.p <= current * 2.5));
+  const byDay = new Map();
+  ok.forEach(x => byDay.set(x.d, Math.min(byDay.get(x.d) ?? Infinity, x.p)));
+  const series = [...byDay].map(([d, p]) => ({ d, p: Math.round(p * 100) / 100 })).sort((a, b) => a.d.localeCompare(b.d));
+  return series.length >= 5 ? series : [];
+}
+function historyUrls(site, url) {
+  if (site === 'geizhals') {
+    const id = (url.match(/-a(\d{4,})\.html/) || [])[1];
+    return id ? [url, `https://geizhals.de/?phist=${id}&age=365`] : [];
+  }
+  const id = (url.match(/OffersOfProduct\/(\d+)_/) || [])[1];
+  return id ? [`https://www.idealo.de/offerpage/pricechart/api/${id}?period=P1Y`] : [];
+}
+async function webHistory(site, url, current) {
+  for (const u of historyUrls(site, url)) {
+    try {
+      const series = await fetchDoc(u, (doc, _u, html) => { const sr = extractSeries(html, current); return sr.length ? sr : null; });
+      if (series.length) return series;
+    } catch { /* nächste Quelle */ }
+  }
+  return [];
+}
+/* Fremden Verlauf einmischen: eigene/abgefragte Einträge haben Vorrang */
+function mergeHistory(item, series, site) {
+  const tag = 'hist-' + site;
+  const own = new Map(item.prices.filter(p => !String(p.s || '').startsWith('hist-')).map(p => [p.d, p]));
+  const kept = item.prices.filter(p => !String(p.s || '').startsWith('hist-'));
+  series.forEach(x => { if (!own.has(x.d) && x.d !== todayISO()) kept.push({ d: x.d, p: x.p, s: tag }); });
+  item.prices = kept.sort((a, b) => a.d.localeCompare(b.d));
+  item.histFetched = new Date().toISOString();
+}
+
+/* Plausibilität: Ein neuer Preis darf nicht völlig aus dem bisherigen Rahmen fallen */
+function implausible(item, price) {
+  const recent = item.prices.slice(-15).map(p => p.p).sort((a, b) => a - b);
+  if (recent.length < 2) return false;
+  const median = recent[Math.floor(recent.length / 2)];
+  return price < median * 0.4 || price > median * 2.5;
 }
 
 /* Preis direkt von der Shop-Seite. Nur eindeutige Produktangaben (JSON-LD, Meta-Tags, itemprop),
@@ -1051,14 +1179,15 @@ function priceSources(item) {
   return list;
 }
 const hasPriceSource = item => priceSources(item).length > 0;
-function upsertPrice(item, price, date = todayISO()) {
+function upsertPrice(item, price, date = todayISO(), source) {
   if (!Number.isFinite(price) || price <= 0) return;
   const ex = item.prices.find(p => p.d === date);
-  if (ex) ex.p = price; else item.prices.push({ d: date, p: price });
+  if (ex) { ex.p = price; if (source) ex.s = source; else delete ex.s; }
+  else item.prices.push(source ? { d: date, p: price, s: source } : { d: date, p: price });
   item.prices.sort((a, b) => a.d.localeCompare(b.d));
 }
 function applyWebResult(item, r) {
-  upsertPrice(item, r.price);
+  upsertPrice(item, r.price, todayISO(), r.source);
   const o = r.offer || {};
   item.offer = {
     source: r.source, shop: o.shop || '', url: o.url || r.url,
@@ -1081,7 +1210,15 @@ function refreshItem(id) {
       try {
         const r = src.site === 'shop' ? await webShop(src.url) : await webProduct(src.site, src.url);
         if (!Number.isFinite(r.price)) { errors.push(`${siteName(src.site)}: kein Preis gefunden`); continue; }
-        const cur = findItem(id); if (!cur) return null;
+        let cur = findItem(id); if (!cur) return null;
+        if (implausible(cur.item, r.price)) { errors.push(`${siteName(src.site)}: ${eur.format(r.price)} ist unplausibel und wurde verworfen`); continue; }
+        // Verlauf von Geizhals/Idealo höchstens einmal am Tag übernehmen
+        if (src.site !== 'shop' && (!cur.item.histFetched || Date.now() - Date.parse(cur.item.histFetched) > 20 * 3600 * 1000)) {
+          const series = await webHistory(src.site, src.url, r.price);
+          cur = findItem(id); if (!cur) return null;
+          if (series.length) mergeHistory(cur.item, series, src.site);
+          else cur.item.histFetched = new Date().toISOString();
+        }
         applyWebResult(cur.item, r);
         persist();
         return cur.item;
@@ -1093,7 +1230,9 @@ function refreshItem(id) {
   if (detailDlg.open && detailId === id) renderDetail();
   return job;
 }
-const isStale = item => !item.offer || Date.now() - Date.parse(item.offer.checked) > 6 * 3600 * 1000;
+const isStale = item => !item.offer || Date.now() - Date.parse(item.offer.checked) > 6 * 3600 * 1000
+  || (!item.histFetched && priceSources(item).some(s => s.site !== 'shop')); // Verlauf noch nie geholt
+const sourceLabel = s => ({ 'hist-geizhals': 'Geizhals-Verlauf', 'hist-idealo': 'Idealo-Verlauf', geizhals: 'Geizhals', idealo: 'Idealo', shop: 'Shop-Seite' }[s] || 'Eigener Eintrag');
 const siteName = s => ({ idealo: 'Idealo', shop: 'Shop-Seite' }[s] || 'Geizhals');
 let lastRefreshError = {};
 
@@ -1119,8 +1258,9 @@ function sparkline(prices) {
 function tileHtml(item) {
   const info = priceInfo(item);
   const img = safeUrl(item.image);
+  const vd = item.purchased ? null : verdict(item);
   const priceHtml = info
-    ? `<span class="price">${eur.format(info.current)}</span>${deltaHtml(info.delta)}`
+    ? `<span class="price">${eur.format(info.current)}</span>${vd ? `<span class="verdict v-${vd.level}" title="${esc(vd.text)}">${vd.icon} ${vd.label}</span>` : deltaHtml(info.delta)}`
     : `<span class="price is-none">Noch kein Preis</span>`;
   const spark = item.prices.length > 1 ? sparkline(item.prices)
     : `<span class="spark-empty">${item.prices.length ? 'Verlauf ab dem 2. Preis' : ''}</span>`;
@@ -1326,15 +1466,29 @@ function renderDetail() {
   img.alt = item.title;
 
   const kpi = (v, l, small) => `<div class="kpi"><div class="v${small ? ' small' : ''}">${v}</div><div class="l">${l}</div></div>`;
+  const st = priceStats(item.prices);
+  const vd = verdict(item);
   document.getElementById('d-kpis').innerHTML = info
     ? kpi(eur.format(info.current) + ' ' + deltaHtml(info.delta), `Aktuell, ${dateShort.format(parseISO(info.date))}`)
+      + kpi(st ? eur.format(st.avg) : '–', st ? `Durchschnitt ${st.days} Tage` : 'Durchschnitt ab 1 Woche Daten', !st)
       + kpi(eur.format(info.min), 'Tiefstpreis')
       + kpi(eur.format(info.max), 'Höchstpreis')
-      + kpi(item.target ? eur.format(item.target) : '–', item.target ? (info.current <= item.target ? 'Wunschpreis erreicht' : `Wunschpreis, noch ${eur.format(info.current - item.target)}`) : 'Kein Wunschpreis', !item.target)
-    : kpi('–', 'Aktueller Preis', true) + kpi('–', 'Tiefstpreis', true) + kpi('–', 'Höchstpreis', true)
-      + kpi(item.target ? eur.format(item.target) : '–', item.target ? 'Wunschpreis' : 'Kein Wunschpreis', !item.target);
+      + (item.target ? kpi(eur.format(item.target), info.current <= item.target ? 'Wunschpreis erreicht' : `Wunschpreis, noch ${eur.format(info.current - item.target)}`) : '')
+    : kpi('–', 'Aktueller Preis', true) + kpi('–', 'Durchschnitt', true) + kpi('–', 'Tiefstpreis', true) + kpi('–', 'Höchstpreis', true)
+      + (item.target ? kpi(eur.format(item.target), 'Wunschpreis') : '');
+  const vbox = document.getElementById('d-verdict');
+  vbox.hidden = !info;
+  vbox.className = 'verdict-box' + (vd ? ` v-${vd.level}` : '');
+  vbox.innerHTML = '';
+  if (info) {
+    const h = document.createElement('strong');
+    h.textContent = vd ? `${vd.icon} ${vd.label}` : 'Noch keine Bewertung möglich';
+    const t = document.createElement('span');
+    t.textContent = vd ? vd.text : 'Für den Vergleich mit dem Durchschnitt braucht es Preise aus mindestens einer Woche. Verknüpfte Geizhals- oder Idealo-Produkte bringen ihren Preisverlauf automatisch mit.';
+    vbox.append(h, t);
+  }
 
-  drawChart(document.getElementById('d-chart'), item.prices, item.target);
+  drawChart(document.getElementById('d-chart'), item.prices, item.target, st?.avg);
   renderOffer(item);
 
   // Preisvergleich
@@ -1366,8 +1520,8 @@ function renderDetail() {
   const wasOpen = hist.open;
   hist.innerHTML = item.prices.length
     ? `<summary>Alle Preiseinträge (${item.prices.length})</summary>
-       <table><thead><tr><th>Datum</th><th class="num">Preis</th><th class="num"><span class="visually-hidden">Aktion</span></th></tr></thead><tbody>
-       ${item.prices.slice().reverse().map(p => `<tr><td>${dateFmt.format(parseISO(p.d))}</td><td class="num">${eur.format(p.p)}</td>
+       <table><thead><tr><th>Datum</th><th>Quelle</th><th class="num">Preis</th><th class="num"><span class="visually-hidden">Aktion</span></th></tr></thead><tbody>
+       ${item.prices.slice().reverse().map(p => `<tr><td>${dateFmt.format(parseISO(p.d))}</td><td>${esc(sourceLabel(p.s))}</td><td class="num">${eur.format(p.p)}</td>
          <td class="num"><button type="button" class="icon-btn danger" data-action="delete-price" data-date="${p.d}" aria-label="Eintrag vom ${dateFmt.format(parseISO(p.d))} löschen" title="Eintrag löschen"><svg><use href="#i-trash"/></svg></button></td></tr>`).join('')}
        </tbody></table>`
     : '';
@@ -1392,7 +1546,7 @@ function niceTicks(lo, hi, count = 4) {
   return ticks;
 }
 
-function drawChart(box, prices, target) {
+function drawChart(box, prices, target, avg) {
   box.innerHTML = '';
   if (!prices.length) {
     box.innerHTML = '<div class="chart-empty">Noch keine Preise eingetragen. Trage unten den aktuellen Preis ein, zum Beispiel von Geizhals oder Idealo. Mit jedem weiteren Eintrag entsteht hier der Preisverlauf.</div>';
@@ -1404,7 +1558,7 @@ function drawChart(box, prices, target) {
   const t0 = parseISO(prices[0].d).getTime();
   const tEnd = Math.max(parseISO(prices[prices.length - 1].d).getTime(), parseISO(todayISO()).getTime());
   const single = tEnd === t0;
-  const vals = prices.map(p => p.p).concat(target ? [target] : []);
+  const vals = prices.map(p => p.p).concat(target ? [target] : [], avg ? [avg] : []);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const pad = (hi - lo) * 0.12 || Math.max(hi * 0.1, 5);
   const ticks = niceTicks(Math.max(0, lo - pad), hi + pad);
@@ -1431,7 +1585,9 @@ function drawChart(box, prices, target) {
   const targetLine = target ? `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(target)}" y2="${y(target)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/>
     <text x="${m.l + iw}" y="${y(target) - 6}" text-anchor="end" font-size="12" fill="var(--good)">Wunschpreis ${esc(eur.format(target))}</text>` : '';
 
-  const dots = pts.map(p => `<circle cx="${p.X}" cy="${p.Y}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`).join('');
+  const avgLine = avg && !single ? `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/>
+    <text x="${m.l + 6}" y="${y(avg) - 6}" font-size="12" fill="var(--muted)">Durchschnitt ${esc(eur0.format(avg))}</text>` : '';
+  const dots = (pts.length > 40 ? pts.filter(p => !String(p.s || '').startsWith('hist-')) : pts).map(p => `<circle cx="${p.X}" cy="${p.Y}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`).join('');
   const last = pts[pts.length - 1];
 
   const info = priceInfo({ prices });
@@ -1441,6 +1597,7 @@ function drawChart(box, prices, target) {
       <line x1="${m.l}" x2="${m.l + iw}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="var(--line)" stroke-width="1"/>
       ${xl}
       ${targetLine}
+      ${avgLine}
       <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}
       <g class="hover" style="display:none">
@@ -1504,7 +1661,7 @@ document.getElementById('price-form').addEventListener('submit', e => {
     input.focus(); return;
   }
   const existing = f.item.prices.find(p => p.d === date);
-  if (existing) existing.p = price; else f.item.prices.push({ d: date, p: price });
+  if (existing) { existing.p = price; delete existing.s; } else f.item.prices.push({ d: date, p: price });
   f.item.prices.sort((a, b) => a.d.localeCompare(b.d));
   persist(); render(); renderDetail();
   input.value = '';
@@ -1849,6 +2006,24 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
+const autoRefreshBox = document.getElementById('opt-autorefresh');
+autoRefreshBox.checked = settings.autoRefresh !== false;
+autoRefreshBox.addEventListener('change', () => {
+  settings.autoRefresh = autoRefreshBox.checked; saveSettings();
+  toast(autoRefreshBox.checked ? 'Preise werden beim Öffnen der Seite aktualisiert.' : 'Preise werden nur noch auf Wunsch aktualisiert.');
+});
+/* Im Hintergrund nacheinander alle veralteten Preise holen (mit Pause, um die Seiten zu schonen) */
+async function backgroundRefresh() {
+  if (settings.autoRefresh === false) return;
+  const ids = state.categories.flatMap(c => c.items).filter(i => !i.purchased && hasPriceSource(i) && isStale(i)).map(i => i.id);
+  let ok = 0;
+  for (const id of ids) {
+    try { if (await refreshItem(id)) ok++; } catch { /* nächstes Produkt */ }
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  if (ok) toast(`${ok} ${ok === 1 ? 'Preis' : 'Preise'} automatisch aktualisiert.`);
+}
+
 const autoLink = document.getElementById('opt-autolink');
 autoLink.checked = !!settings.autoLink;
 autoLink.addEventListener('change', () => {
@@ -1918,6 +2093,7 @@ board.addEventListener('drop', e => {
 });
 
 render();
+setTimeout(backgroundRefresh, 1500);
 })();
 </script>
 </body>
