@@ -32,7 +32,8 @@ const ALLOWED_TARGET = /^https:\/\/[^/]+\//i;
 function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -42,7 +43,7 @@ export default {
   async fetch(request) {
     const origin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders(origin) });
-    if (request.method !== 'GET') return new Response('Nur GET erlaubt', { status: 405, headers: corsHeaders(origin) });
+    if (!['GET', 'POST'].includes(request.method)) return new Response('Nur GET und POST erlaubt', { status: 405, headers: corsHeaders(origin) });
     if (origin && !ALLOWED_ORIGINS.includes(origin)) return new Response('Herkunft nicht erlaubt', { status: 403 });
 
     const target = new URL(request.url).searchParams.get('url') || '';
@@ -50,15 +51,19 @@ export default {
       return new Response('Adresse nicht erlaubt', { status: 400, headers: corsHeaders(origin) });
     }
 
+    const isPost = request.method === 'POST'; // z. B. Preisverlauf-Schnittstelle
     const upstream = await fetch(target, {
+      method: request.method,
+      body: isPost ? await request.text() : undefined,
       headers: {
+        ...(isPost ? { 'Content-Type': request.headers.get('Content-Type') || 'application/json' } : {}),
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml',
+        'Accept': 'text/html,application/xhtml+xml,application/json',
         'Accept-Language': 'de-DE,de;q=0.9',
       },
       redirect: 'follow',
       // Ergebnisse 30 Minuten zwischenspeichern, um die Seiten nicht unnötig oft abzufragen
-      cf: { cacheTtl: 1800, cacheEverything: true },
+      cf: isPost ? undefined : { cacheTtl: 1800, cacheEverything: true },
     });
 
     return new Response(await upstream.text(), {
